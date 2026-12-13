@@ -7,7 +7,7 @@ import csv, html, os, sys
 from datetime import date
 
 src, out, stamp = sys.argv[1], sys.argv[2], sys.argv[3]
-KEEP = ('macro', 'bc_hist', 'bc_prev')  # données publiques conservées dans le dépôt (jamais la watchlist ni le Plan DCA)
+KEEP = ('macro', 'bc_hist', 'bc_prev', 'semaine_plus')  # données publiques conservées dans le dépôt (jamais la watchlist ni le Plan DCA)
 def load(n):
     p = os.path.join(src, n + '.csv')
     keep = os.path.join(out, 'data', n + '.csv')
@@ -55,8 +55,35 @@ syn = load('synthese'); faits = load('faits_marquants'); ag = load('agenda'); se
 parts = []
 # --- En bref
 chips = ''.join(f'<span class="chip n-{E(r["niveau"])}">{E(r["texte"])}</span>' for r in sorted([r for r in syn if r['type'] == 'pastille'], key=lambda r: int(r['ordre'])))
+def pbch(c, p):
+    c, p = num(c), num(p)
+    if c is None or p is None or p == -100: return None
+    return round((c - c / (1 + p / 100)) * 100)
 week = ''
-if sem:
+sp = load('semaine_plus')
+_s = {r['indice']: r for r in sem}; _p = {r['indice']: r for r in sp}
+fresh = sp and (not sem or ('S&P 500' in _s and 'S&P 500' in _p and num(_s['S&P 500'].get('cloture')) is not None and abs(num(_s['S&P 500']['cloture']) - num(_p['S&P 500']['cloture'])) < 0.5))
+WMAP = {'S&P 500': 'SP:SPX', 'Nasdaq 100': 'NASDAQ:NDX', 'MSCI World': 'AMEX:URTH', 'Euro Stoxx 50': 'TVC:SX5E', 'Nikkei 225': 'TVC:NI225', 'Immobilier US (ITB)': 'AMEX:ITB', 'Taux US 10 ans (pb)': 'TVC:US10Y', 'Or': 'TVC:GOLD', 'Brent': 'ICEEUR:BRN1!', 'Bitcoin': 'BITSTAMP:BTCUSD'}
+def wcell(v, rate, cls=''):
+    x = num(v)
+    if x is None: return f'<td{cls}><span class="f">—</span></td>'
+    if rate:
+        d = round(x) if abs(x - round(x)) < 1e-9 else x
+        txt = ('+' if x > 0 else '−' if x < 0 else '') + (fr(abs(d), 0) if isinstance(d, int) else fr(abs(d), 1))
+        return f'<td{cls}><span class="{"u" if x > 0 else "d" if x < 0 else "f"}">{txt}</span></td>'
+    return f'<td{cls}>{pct(x, 2 if abs(x) < 10 else 1)}</td>'
+if fresh:
+    rows = ''
+    for r in sp:
+        rate = '(pb)' in r['indice']
+        w = wl.get(WMAP.get(r['indice'], ''))
+        m1 = (pbch(w['cours'], w['perf_1m_pct']) if rate else w['perf_1m_pct']) if w else None
+        rows += ('<tr><td>' + E(r['indice']) + '</td>' + wcell(m1, rate, ' class="pm"') + wcell(r['sem_prec'], rate, ' class="pw"')
+                 + ''.join(wcell(r[f], rate) for f in ['lun', 'mar', 'mer', 'jeu', 'ven'])
+                 + wcell(r['semaine'], rate, ' class="w"') + wcell(r['moy_jour'], rate, ' class="mj"') + '</tr>')
+    week = ('<div class="wkwrap"><table class="wk wk2"><thead><tr><th></th><th class="pm">1 mois</th><th class="pw">Sem. passée</th><th>Lun</th><th>Mar</th><th>Mer</th><th>Jeu</th><th>Ven</th><th class="w">Semaine</th><th class="mj">Moy./jour</th></tr></thead>'
+            f'<tbody>{rows}</tbody></table></div><p class="bnote">Variations à la clôture, en % (taux : en points de base). « Semaine » : dernière clôture contre celle du vendredi précédent ; « Moy./jour » : moyenne des variations journalières de la semaine. Bitcoin : clôture de chaque jour à minuit UTC.</p>')
+elif sem:
     rows = ''.join('<tr><td>' + E(r['indice']) + '</td>' + ''.join(f'<td{" class=w" if f == "semaine" else ""}>{pct(r[f])}</td>' for f in ['lun', 'mar', 'mer', 'jeu', 'ven', 'semaine']) + '</tr>' for r in sem)
     week = f'<table class="wk"><thead><tr><th></th><th>Lun</th><th>Mar</th><th>Mer</th><th>Jeu</th><th>Ven</th><th>Sem.</th></tr></thead><tbody>{rows}</tbody></table>'
 pts = ''
@@ -426,13 +453,14 @@ h2.sec{font:300 22px/1.2 Georgia,"Times New Roman",serif;text-transform:none;let
 .bmk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:18px}.bt{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13.5px}.bt th{font-size:10.5px;color:var(--dim);text-align:right;font-weight:500;text-transform:uppercase;letter-spacing:.08em;padding:4px 3px 6px;border-bottom:1px solid var(--line2)}.bt th:first-child{text-align:left;color:var(--blue);width:38%}.bt td{padding:6px 3px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden}.bt td:first-child{text-align:left;white-space:normal}.bt .lv{color:var(--tx)}.bnote{font-size:11.5px;color:var(--dim);margin:8px 0 0}
 @media(max-width:520px){.wk{font-size:12px}.wk th{font-size:9.5px;letter-spacing:.02em;padding:4px 1px}.wk td{padding:6px 1px}.wk th:first-child,.wk td:first-child{width:23%;font-size:12.5px}}
 @media(max-width:820px){.bmk{grid-template-columns:1fr;gap:16px}.bt{font-size:12.5px}}
+.bref{min-width:0}.wkwrap{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}.wk2 th:first-child,.wk2 td:first-child{position:sticky;left:0;background:var(--card);z-index:1}.wk2{min-width:640px}.wk2 th:first-child,.wk2 td:first-child{width:19%}.wk2 td.pw,.wk2 th.pw{border-right:1px solid var(--line2)}.wk2 td.w,.wk2 th.w{border-left:1px solid var(--line2)}.wk2 td.mj span,.wk2 td.pm span,.wk2 td.pw span{font-weight:400}.wk2 td{font-size:13.5px}
 @media(max-width:900px){.baro{grid-template-columns:1fr 1fr}.baro>div:first-child{grid-column:1/-1}}
 @media(max-width:820px){main,.grid2{grid-template-columns:1fr}.faits{grid-template-columns:1fr}.t{font-size:12.5px}.dd{grid-template-columns:96px 1fr 56px 52px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kv{font-size:20px}}
 @media(max-width:520px){.baro{grid-template-columns:1fr}main{padding:16px 14px 32px}.nav{gap:4px 12px}}
 """
 doc = f"""<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Suivi marchés</title><style>{CSS}</style></head>
 <body><main><header><h1>Suivi marchés</h1><p class="lead">{lead}</p><p>Mis à jour le <b>{E(stamp)}</b> (heure de Luxembourg)</p></header>
-{parts[0].replace("@@KPI@@", sec_bref_mkt)}{parts[1]}<nav class="nav"><a href="#en-bref">En bref</a><a href="#a-retenir">À retenir</a><a href="#une">À la une</a><a href="#essentiel-eco">L'essentiel</a><a href="#regle-dca">Drawdowns</a><a href="#top25">Top 35</a><a href="#courbe-taux">Taux</a><a href="#spreads">Spreads</a><a href="#devises">Devises</a><a href="#matieres-premieres">Matières</a><a href="#banques-centrales">Banques centrales</a><a href="#inflation">Inflation</a><a href="#pmi">PMI</a><a href="#croissance">Croissance</a></nav><h2 class="sec" id="une">À la une</h2>{sec_vol}{parts[3]}{parts[4]}{parts[2]}<h2 class="sec" id="top-capis">Top 35 des capitalisations</h2>{sec_baro}{parts[5]}<p class="note wide">Actions uniquement, classées par capitalisation boursière en milliards de dollars. Europe et Asie classées ensemble, selon le découpage géographique MSCI (Europe développée ; Asie développée et émergente). Variations en %.</p>{sec_mkt}{sec_macro}
+{parts[0].replace("@@KPI@@", "")}{parts[1]}<nav class="nav"><a href="#en-bref">En bref</a><a href="#a-retenir">À retenir</a><a href="#une">À la une</a><a href="#essentiel-eco">L'essentiel</a><a href="#regle-dca">Drawdowns</a><a href="#top25">Top 35</a><a href="#courbe-taux">Taux</a><a href="#spreads">Spreads</a><a href="#devises">Devises</a><a href="#matieres-premieres">Matières</a><a href="#banques-centrales">Banques centrales</a><a href="#inflation">Inflation</a><a href="#pmi">PMI</a><a href="#croissance">Croissance</a></nav><h2 class="sec" id="une">À la une</h2>{sec_vol}{parts[3]}{parts[4]}{parts[2]}<h2 class="sec" id="top-capis">Top 35 des capitalisations</h2>{sec_baro}{parts[5]}<p class="note wide">Actions uniquement, classées par capitalisation boursière en milliards de dollars. Europe et Asie classées ensemble, selon le découpage géographique MSCI (Europe développée ; Asie développée et émergente). Variations en %.</p>{sec_mkt}{sec_macro}
 <footer>Page générée automatiquement. Variations en %, sauf taux (points de base). Les cours US sont intraday si la bourse américaine est ouverte au moment de la mise à jour. Information, pas un conseil en investissement.</footer></main></body></html>"""
 os.makedirs(out, exist_ok=True)
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(doc)
