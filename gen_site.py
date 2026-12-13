@@ -49,7 +49,7 @@ def bp(c, p):
     if c is None or p is None or p == -100: return '<span class="f">—</span>'
     d = round((c - c / (1 + p / 100)) * 100)
     cls = 'u' if d > 0 else 'd' if d < 0 else 'f'
-    return f'<span class="{cls}">{"+" if d > 0 else "−" if d < 0 else ""}{abs(d)}</span>'
+    return f'<span class="{cls}">{"+" if d > 0 else "−" if d < 0 else ""}{abs(d)} pb</span>'
 
 wl = {r['ticker']: r for r in load('watchlist')}
 syn = load('synthese'); faits = load('faits_marquants'); ag = load('agenda'); sem = load('semaine'); tz = load('top_zones')
@@ -174,7 +174,7 @@ ESS_R = [('Taux (variations en pb)', [('TVC:US03MY', 'US 3 mois'), ('TVC:US02Y',
 def ess_table(groups):
     rows = ''
     for g, items in groups:
-        rows += f'<tr class="g"><td colspan="7">{E(g)}</td></tr>'
+        rows += f'<tr class="g"><td>{E(g)}</td><td>Niveau</td><td>Jour</td><td>Sem.</td><td>1 mois</td><td>YTD</td><td>vs haut 1 an</td></tr>'
         rate = g.startswith('Taux')
         for t, lab in items:
             r = wl.get(t)
@@ -189,8 +189,8 @@ def ess_table(groups):
                 c, h = num(r['cours']), num(r.get('plus_haut_52s'))
                 hi = f'<td>{pct(min(0, (c / h - 1) * 100))}</td>' if c and h and not g.startswith(('Devises', 'Volatilité')) else '<td><span class="f">—</span></td>'
             rows += f'<tr><td>{E(lab)}</td><td class="lv">{lv}</td>{cells}{hi}</tr>'
-    return f'<table class="t ess"><colgroup><col class="c1"><col class="c2"><col><col><col><col><col></colgroup><thead><tr><th></th><th>Niveau</th><th>Jour</th><th>Sem.</th><th>1 mois</th><th>YTD</th><th>vs haut 1 an</th></tr></thead><tbody>{rows}</tbody></table>'
-parts.append(f'<section class="card wide" id="essentiel-eco"><h2>L\'essentiel en un coup d\'œil</h2><div class="ess2">{ess_table(ESS_L)}{ess_table(ESS_R)}</div><p class="note">Taux : niveau en %, variations en points de base. Autres lignes : variations en %. « vs haut 1 an » : écart avec le plus haut des 52 dernières semaines.</p></section>')
+    return f'<table class="t ess"><colgroup><col class="c1"><col class="c2"><col><col><col><col><col></colgroup><tbody>{rows}</tbody></table>'
+parts.append(f'<section class="card wide" id="essentiel-eco"><h2>L\'essentiel en un coup d\'œil</h2><div class="esswrap wkwrap">{ess_table(ESS_L + ESS_R)}</div><p class="note">Taux : niveau en %, variations en points de base. Autres lignes : variations en %. « vs haut 1 an » : écart avec le plus haut des 52 dernières semaines.</p></section>')
 
 # --- Drawdowns
 DD = [('SP:SPX', 'S&P 500'), ('NASDAQ:NDX', 'Nasdaq 100'), ('AMEX:URTH', 'MSCI World'), ('AMEX:AAXJ', 'MSCI Asie ex-Japon'), ('NASDAQ:SOX', 'Semi-conducteurs'), ('TVC:SX5E', 'Euro Stoxx 50'), ('XETR:DAX', 'DAX'), ('EURONEXT:PX1', 'CAC 40'), ('TVC:NI225', 'Nikkei 225'), ('HSI:HSI', 'Hang Seng'), ('TVC:GOLD', 'Or'), ('TVC:SILVER', 'Argent'), ('ICEEUR:BRN1!', 'Brent'), ('BITSTAMP:BTCUSD', 'Bitcoin'), ('BITSTAMP:ETHUSD', 'Ethereum'), ('NASDAQ:NVDA', 'Nvidia')]
@@ -511,8 +511,9 @@ h2.sec{font:300 22px/1.2 Georgia,"Times New Roman",serif;text-transform:none;let
 @media(max-width:520px){.wk2{min-width:600px}.wk2 th:first-child,.wk2 td:first-child{width:22%!important}.wk2 th{white-space:normal;line-height:1.2;vertical-align:bottom}.wk2 td{font-size:12px!important}.wk{font-size:12px}.wk th{font-size:9.5px;letter-spacing:.02em;padding:4px 1px}.wk td{padding:6px 1px}.wk th:first-child,.wk td:first-child{width:23%;font-size:12.5px}}
 @media(max-width:820px){.bmk{grid-template-columns:1fr;gap:16px}.bt{font-size:12.5px}}
 .bref{min-width:0}.rline{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;margin:10px 0 0;padding:9px 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}.rline b{font-weight:500;color:var(--tx);margin-right:4px}.rline em{font-style:normal;color:var(--tx);font-variant-numeric:tabular-nums}.lvl{color:var(--mut);font-size:12px;margin-left:6px;white-space:nowrap}.wkwrap{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}.wk2 th:first-child,.wk2 td:first-child{position:sticky;left:0;background:var(--card);z-index:1}.wk2{min-width:640px}.wk2 th:first-child,.wk2 td:first-child{width:19%}.wk2 td.pm,.wk2 th.pm{border-left:1px solid var(--line2)}.wk2 td.w,.wk2 th.w{border-left:1px solid var(--line2)}.wk2 td.mj span,.wk2 td.py span,.wk2 td.pm span,.wk2 td.pw span{font-weight:400}.wk2 td{font-size:13.5px}
-.ess2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}.ess col.c1{width:31%}.ess col.c2{width:15%}.dds{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}.pts li.n-auto{color:#bdbdc4}.pts li.n-auto b{color:var(--blue)}.fh{display:grid;grid-template-columns:8px 1fr;gap:2px 10px;align-items:baseline}.faits li{padding:10px 0}.faits .meta{margin:4px 0 0 18px}
+.ess2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}.ess{font-size:14.5px}.ess td{padding:9px 6px}.ess tr.g td{padding-top:20px;text-align:right;white-space:nowrap}.ess tr.g td:first-child{text-align:left;color:var(--blue)}.ess tr:first-child.g td{padding-top:4px}.ess col.c1{width:26%}.ess col.c2{width:14%}.dds{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}.pts li.n-auto{color:#bdbdc4}.pts li.n-auto b{color:var(--blue)}.fh{display:grid;grid-template-columns:8px 1fr;gap:2px 10px;align-items:baseline}.faits li{padding:10px 0}.faits .meta{margin:4px 0 0 18px}
 .wk3 td.pm,.wk3 th.pm{border-left:1px solid var(--line)}
+@media(max-width:640px){.esswrap .ess{min-width:560px;font-size:13px}.ess td{padding:7px 4px}.esswrap .ess td:first-child,.esswrap .ess th:first-child{position:sticky;left:0;background:var(--card);z-index:1}}
 @media(max-width:520px){.wk3{min-width:500px;font-size:12.5px}.wk3 th:first-child,.wk3 td:first-child{width:18%;position:sticky;left:0;background:var(--card);z-index:1}}
 @media(max-width:900px){.ess2,.dds{grid-template-columns:1fr}}
 @media(max-width:900px){.baro{grid-template-columns:1fr 1fr}.baro>div:first-child{grid-column:1/-1}}
