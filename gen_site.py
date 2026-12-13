@@ -7,7 +7,7 @@ import csv, html, os, sys
 from datetime import date
 
 src, out, stamp = sys.argv[1], sys.argv[2], sys.argv[3]
-KEEP = ('macro', 'bc_hist', 'bc_prev', 'semaine_plus', 'perf_long')  # données publiques conservées dans le dépôt (jamais la watchlist ni le Plan DCA)
+KEEP = ('macro', 'bc_hist', 'bc_prev', 'semaine_plus', 'perf_long', 'bref_semaine')  # données publiques conservées dans le dépôt (jamais la watchlist ni le Plan DCA)
 def load(n):
     p = os.path.join(src, n + '.csv')
     keep = os.path.join(out, 'data', n + '.csv')
@@ -74,7 +74,7 @@ def wcell(v, rate, cls=''):
         txt = ('+' if x > 0 else '−' if x < 0 else '') + (fr(abs(d), 0) if isinstance(d, int) else fr(abs(d), 1))
         return f'<td{cls}><span class="{"u" if x > 0 else "d" if x < 0 else "f"}">{txt} pb</span></td>'
     return f'<td{cls}>{pct(x, 1)}</td>'
-if fresh:
+if fresh and False:
     rows = ''
     rate_line = ''
     for r in sp:
@@ -94,6 +94,17 @@ if fresh:
                  + wcell(r['semaine'], False, ' class="w"') + wcell(m1, False, ' class="pm"') + wcell(yt, False, ' class="py"') + '</tr>')
     week = ('<div class="wkwrap"><table class="wk wk2"><thead><tr><th></th><th>Lun</th><th>Mar</th><th>Mer</th><th>Jeu</th><th>Ven</th><th class="w">Semaine</th><th class="pm">1 mois</th><th class="py">YTD</th></tr></thead>'
             f'<tbody>{rows}</tbody></table></div>{rate_line}<p class="bnote">Variation à la clôture de chaque séance, en %. Les cases se remplissent au fil de la semaine et repartent de zéro chaque lundi. « Semaine » : dernière clôture contre celle du vendredi précédent (Bitcoin : sur 7 jours, week-end compris).</p>')
+bs = load('bref_semaine')
+_bs = next((r for r in bs if r['ticker'] == 'SP:SPX'), None); _ws2 = wl.get('SP:SPX')
+bs_ok = bool(_bs and _ws2 and num(_bs['cloture']) and abs(num(_bs['cloture']) / num(_ws2['cours']) - 1) < 0.0005)
+if bs_ok:
+    def bc(v, cls=''):
+        x = num(v)
+        return f'<td{cls}></td>' if x is None else f'<td{cls}>{pct(x)}</td>'
+    rows = ''.join('<tr><td>' + E(r['indice']) + '</td>' + ''.join(bc(r[f]) for f in ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'])
+                   + bc(r['semaine'], ' class="w"') + bc(r['perf_1m'], ' class="pm"') + bc(r['perf_ytd']) + '</tr>' for r in bs)
+    week = ('<div class="wkwrap"><table class="wk wk3 wk4"><thead><tr><th></th><th>Lun</th><th>Mar</th><th>Mer</th><th>Jeu</th><th>Ven</th><th>Sam</th><th>Dim</th><th class="w">Sem.</th><th class="pm">1 mois</th><th>YTD</th></tr></thead>'
+            f'<tbody>{rows}</tbody></table></div>')
 elif sem:
     MAP2 = {'S&P 500': 'SP:SPX', 'Nasdaq 100': 'NASDAQ:NDX'}
     rows = ''
@@ -538,9 +549,10 @@ h2.sec{font:300 22px/1.2 Georgia,"Times New Roman",serif;text-transform:none;let
 @media(max-width:820px){.bmk{grid-template-columns:1fr;gap:16px}.bt{font-size:12.5px}}
 .bref{min-width:0}.rline{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;margin:10px 0 0;padding:9px 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}.rline b{font-weight:500;color:var(--tx);margin-right:4px}.rline em{font-style:normal;color:var(--tx);font-variant-numeric:tabular-nums}.lvl{color:var(--mut);font-size:12px;margin-left:6px;white-space:nowrap}.wkwrap{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}.wk2 th:first-child,.wk2 td:first-child{position:sticky;left:0;background:var(--card);z-index:1}.wk2{min-width:640px}.wk2 th:first-child,.wk2 td:first-child{width:19%}.wk2 td.pm,.wk2 th.pm{border-left:1px solid var(--line2)}.wk2 td.w,.wk2 th.w{border-left:1px solid var(--line2)}.wk2 td.mj span,.wk2 td.py span,.wk2 td.pm span,.wk2 td.pw span{font-weight:400}.wk2 td{font-size:13.5px}
 .ess2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}.ess{font-size:14.5px}.ess td{padding:9px 6px}.ess tr.g td{padding-top:20px;text-align:right;white-space:nowrap}.ess tr.g td:first-child{text-align:left;color:var(--blue)}.ess tr:first-child.g td{padding-top:4px}.ess col.c1{width:22%}.ess1 col.c1{width:30%}.ess1 col.c2{width:14%}.ess col.c2{width:11%}.dds{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}.pts li.n-auto{color:#bdbdc4}.pts li.n-auto b{color:var(--blue)}.fh{display:grid;grid-template-columns:8px 1fr;gap:2px 10px;align-items:baseline}.faits li{padding:10px 0}.faits .meta{margin:4px 0 0 18px}
-.wk3 td.pm,.wk3 th.pm{border-left:1px solid var(--line)}
+.wk3 td.pm,.wk3 th.pm{border-left:1px solid var(--line)}.wk4 th:first-child,.wk4 td:first-child{width:21%}.wk4{min-width:760px}
 @media(max-width:640px){.esswrap .ess{min-width:720px;font-size:13px}.esswrap .ess1{min-width:480px}.ess td{padding:7px 4px}.esswrap .ess td:first-child,.esswrap .ess th:first-child{position:sticky;left:0;background:var(--card);z-index:1}}
-@media(max-width:520px){.wk3{min-width:500px;font-size:12.5px}.wk3 th:first-child,.wk3 td:first-child{width:18%;position:sticky;left:0;background:var(--card);z-index:1}}
+.wk4 td:empty{background:transparent}
+@media(max-width:520px){.wk4{min-width:640px!important}.wk3{min-width:500px;font-size:12.5px}.wk3 th:first-child,.wk3 td:first-child{width:18%;position:sticky;left:0;background:var(--card);z-index:1}}
 @media(max-width:900px){.ess2,.dds{grid-template-columns:1fr}}
 @media(max-width:900px){.baro{grid-template-columns:1fr 1fr}.baro>div:first-child{grid-column:1/-1}}
 @media(max-width:820px){main,.grid2{grid-template-columns:1fr}.faits{grid-template-columns:1fr}.t{font-size:12.5px}.dd{grid-template-columns:96px 1fr 56px 52px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kv{font-size:20px}}
@@ -551,6 +563,8 @@ doc = f"""<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name=
 {parts[0].replace("@@KPI@@", "")}<nav class="nav"><a href="#en-bref">En bref</a><a href="#une">À la une</a><a href="#essentiel-eco">L'essentiel</a><a href="#a-retenir">À retenir</a><a href="#regle-dca">Drawdowns</a><a href="#top25">Top 35</a><a href="#courbe-taux">Taux</a><a href="#spreads">Spreads</a><a href="#devises">Devises</a><a href="#matieres-premieres">Matières</a><a href="#banques-centrales">Banques centrales</a><a href="#inflation">Inflation</a><a href="#pmi">PMI</a><a href="#croissance">Croissance</a><a href="#essentiel-bis">L'essentiel bis</a></nav><h2 class="sec" id="une">À la une</h2>{sec_vol}{parts[3]}{parts[1]}{parts[4]}{parts[2]}<h2 class="sec" id="top-capis">Top 35 des capitalisations</h2>{sec_baro}{parts[5]}<p class="note wide">Actions uniquement, classées par capitalisation boursière en milliards de dollars. Europe et Asie classées ensemble, selon le découpage géographique MSCI (Europe développée ; Asie développée et émergente). Variations en %.</p>{sec_mkt}{sec_macro}{sec_bis}
 <footer>Page générée automatiquement. Variations en %, sauf taux (points de base). Les cours US sont intraday si la bourse américaine est ouverte au moment de la mise à jour. Information, pas un conseil en investissement.</footer></main></body></html>"""
 os.makedirs(out, exist_ok=True)
+import re as _re
+doc = _re.sub(r'<p class="(?:note[^"]*|bnote)">.*?</p>', '', doc, flags=_re.S)  # pas de textes d'explication
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(doc)
 open(os.path.join(out, 'robots.txt'), 'w').write('User-agent: *\nDisallow: /\n')
 print('ok', len(doc))
