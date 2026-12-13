@@ -7,7 +7,7 @@ import csv, html, os, sys
 from datetime import date
 
 src, out, stamp = sys.argv[1], sys.argv[2], sys.argv[3]
-KEEP = ('macro', 'bc_hist', 'bc_prev', 'semaine_plus')  # données publiques conservées dans le dépôt (jamais la watchlist ni le Plan DCA)
+KEEP = ('macro', 'bc_hist', 'bc_prev', 'semaine_plus', 'perf_long')  # données publiques conservées dans le dépôt (jamais la watchlist ni le Plan DCA)
 def load(n):
     p = os.path.join(src, n + '.csv')
     keep = os.path.join(out, 'data', n + '.csv')
@@ -171,25 +171,30 @@ ESS_R = [('Taux (variations en pb)', [('TVC:US03MY', 'US 3 mois'), ('TVC:US02Y',
          ('Devises', [('FX:EURUSD', 'EUR/USD'), ('FX:EURCHF', 'EUR/CHF'), ('FX:EURGBP', 'EUR/GBP'), ('FX:USDJPY', 'USD/JPY'), ('FX_IDC:USDCNY', 'USD/CNY'), ('TVC:DXY', 'Dollar (DXY)')]),
          ('Volatilité', [('CBOE:VIX', 'VIX'), ('EUREX:FVS1!', 'VSTOXX'), ('TVC:MOVE', 'MOVE (taux US)')]),
          ('Matières premières', [('TVC:GOLD', 'Or'), ('TVC:SILVER', 'Argent'), ('COMEX:HG1!', 'Cuivre'), ('ICEEUR:BRN1!', 'Brent'), ('NYMEX:CL1!', 'WTI'), ('ICEENDEX:TFM1!', 'Gaz TTF (Europe)'), ('NYMEX:NG1!', 'Gaz naturel US')])]
+PL = {r['ticker']: r for r in load('perf_long')}
+_ps, _ws = PL.get('SP:SPX'), wl.get('SP:SPX')
+PL_OK = bool(_ps and _ws and num(_ps['cours']) and abs(num(_ps['cours']) / num(_ws['cours']) - 1) < 0.0005)
 def ess_table(groups):
     rows = ''
     for g, items in groups:
-        rows += f'<tr class="g"><td>{E(g)}</td><td>Niveau</td><td>Jour</td><td>Sem.</td><td>1 mois</td><td>YTD</td><td>vs haut 1 an</td></tr>'
+        rows += f'<tr class="g"><td>{E(g)}</td><td>Niveau</td><td>Jour</td><td>Sem.</td><td>1 mois</td><td>3 mois</td><td>6 mois</td><td>YTD</td><td>vs haut 1 an</td></tr>'
         rate = g.startswith('Taux')
         for t, lab in items:
             r = wl.get(t)
             if not r: continue
             if rate:
                 lv = fr(num(r['cours']), 2) + ' %'
-                cells = ''.join(f'<td>{bp(r["cours"], r[f])}</td>' for f in ['var_jour_pct', 'perf_1s_pct', 'perf_1m_pct', 'perf_ytd_pct'])
+                q = PL.get(t, {}) if PL_OK else {}
+                cells = ''.join(f'<td>{bp(r["cours"], v)}</td>' for v in [r['var_jour_pct'], r['perf_1s_pct'], r['perf_1m_pct'], q.get('perf_3m_pct'), q.get('perf_6m_pct'), r['perf_ytd_pct']])
                 hi = '<td><span class="f">—</span></td>'
             else:
                 lv = fr(num(r['cours']), 4) if t.startswith('FX') and num(r['cours']) < 10 else price(r['cours'])
-                cells = ''.join(f'<td>{pct(r[f])}</td>' for f in ['var_jour_pct', 'perf_1s_pct', 'perf_1m_pct', 'perf_ytd_pct'])
+                q = PL.get(t, {}) if PL_OK else {}
+                cells = ''.join(f'<td>{pct(v)}</td>' for v in [r['var_jour_pct'], r['perf_1s_pct'], r['perf_1m_pct'], q.get('perf_3m_pct'), q.get('perf_6m_pct'), r['perf_ytd_pct']])
                 c, h = num(r['cours']), num(r.get('plus_haut_52s'))
                 hi = f'<td>{pct(min(0, (c / h - 1) * 100))}</td>' if c and h and not g.startswith(('Devises', 'Volatilité')) else '<td><span class="f">—</span></td>'
             rows += f'<tr><td>{E(lab)}</td><td class="lv">{lv}</td>{cells}{hi}</tr>'
-    return f'<table class="t ess"><colgroup><col class="c1"><col class="c2"><col><col><col><col><col></colgroup><tbody>{rows}</tbody></table>'
+    return f'<table class="t ess"><colgroup><col class="c1"><col class="c2"><col><col><col><col><col><col><col></colgroup><tbody>{rows}</tbody></table>'
 parts.append(f'<section class="card wide" id="essentiel-eco"><h2>L\'essentiel en un coup d\'œil</h2><div class="esswrap wkwrap">{ess_table(ESS_L + ESS_R)}</div><p class="note">Taux : niveau en %, variations en points de base. Autres lignes : variations en %. « vs haut 1 an » : écart avec le plus haut des 52 dernières semaines.</p></section>')
 
 # --- Drawdowns
@@ -511,9 +516,9 @@ h2.sec{font:300 22px/1.2 Georgia,"Times New Roman",serif;text-transform:none;let
 @media(max-width:520px){.wk2{min-width:600px}.wk2 th:first-child,.wk2 td:first-child{width:22%!important}.wk2 th{white-space:normal;line-height:1.2;vertical-align:bottom}.wk2 td{font-size:12px!important}.wk{font-size:12px}.wk th{font-size:9.5px;letter-spacing:.02em;padding:4px 1px}.wk td{padding:6px 1px}.wk th:first-child,.wk td:first-child{width:23%;font-size:12.5px}}
 @media(max-width:820px){.bmk{grid-template-columns:1fr;gap:16px}.bt{font-size:12.5px}}
 .bref{min-width:0}.rline{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;margin:10px 0 0;padding:9px 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}.rline b{font-weight:500;color:var(--tx);margin-right:4px}.rline em{font-style:normal;color:var(--tx);font-variant-numeric:tabular-nums}.lvl{color:var(--mut);font-size:12px;margin-left:6px;white-space:nowrap}.wkwrap{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}.wk2 th:first-child,.wk2 td:first-child{position:sticky;left:0;background:var(--card);z-index:1}.wk2{min-width:640px}.wk2 th:first-child,.wk2 td:first-child{width:19%}.wk2 td.pm,.wk2 th.pm{border-left:1px solid var(--line2)}.wk2 td.w,.wk2 th.w{border-left:1px solid var(--line2)}.wk2 td.mj span,.wk2 td.py span,.wk2 td.pm span,.wk2 td.pw span{font-weight:400}.wk2 td{font-size:13.5px}
-.ess2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}.ess{font-size:14.5px}.ess td{padding:9px 6px}.ess tr.g td{padding-top:20px;text-align:right;white-space:nowrap}.ess tr.g td:first-child{text-align:left;color:var(--blue)}.ess tr:first-child.g td{padding-top:4px}.ess col.c1{width:26%}.ess col.c2{width:14%}.dds{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}.pts li.n-auto{color:#bdbdc4}.pts li.n-auto b{color:var(--blue)}.fh{display:grid;grid-template-columns:8px 1fr;gap:2px 10px;align-items:baseline}.faits li{padding:10px 0}.faits .meta{margin:4px 0 0 18px}
+.ess2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}.ess{font-size:14.5px}.ess td{padding:9px 6px}.ess tr.g td{padding-top:20px;text-align:right;white-space:nowrap}.ess tr.g td:first-child{text-align:left;color:var(--blue)}.ess tr:first-child.g td{padding-top:4px}.ess col.c1{width:22%}.ess col.c2{width:11%}.dds{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}.pts li.n-auto{color:#bdbdc4}.pts li.n-auto b{color:var(--blue)}.fh{display:grid;grid-template-columns:8px 1fr;gap:2px 10px;align-items:baseline}.faits li{padding:10px 0}.faits .meta{margin:4px 0 0 18px}
 .wk3 td.pm,.wk3 th.pm{border-left:1px solid var(--line)}
-@media(max-width:640px){.esswrap .ess{min-width:560px;font-size:13px}.ess td{padding:7px 4px}.esswrap .ess td:first-child,.esswrap .ess th:first-child{position:sticky;left:0;background:var(--card);z-index:1}}
+@media(max-width:640px){.esswrap .ess{min-width:720px;font-size:13px}.ess td{padding:7px 4px}.esswrap .ess td:first-child,.esswrap .ess th:first-child{position:sticky;left:0;background:var(--card);z-index:1}}
 @media(max-width:520px){.wk3{min-width:500px;font-size:12.5px}.wk3 th:first-child,.wk3 td:first-child{width:18%;position:sticky;left:0;background:var(--card);z-index:1}}
 @media(max-width:900px){.ess2,.dds{grid-template-columns:1fr}}
 @media(max-width:900px){.baro{grid-template-columns:1fr 1fr}.baro>div:first-child{grid-column:1/-1}}
