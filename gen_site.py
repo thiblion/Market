@@ -64,16 +64,16 @@ for r in sorted([r for r in syn if r['type'] == 'point'], key=lambda r: int(r['o
     t = r['texte']; i = t.find(' : ')
     body = f'<b>{E(t[:i])}</b>{E(t[i+3:])}' if 0 < i < 40 else E(t)
     pts += f'<li class="n-{E(r["niveau"])}">{body}</li>'
-parts.append(f'<section class="bref"><h2>Le marché en bref</h2><div class="chips">{chips}</div>{week}<ul class="pts">{pts}</ul></section>')
+parts.append(f'<section class="bref" id="en-bref"><h2>Le marché en bref</h2><div class="chips">{chips}</div>{week}@@KPI@@<ul class="pts">{pts}</ul></section>')
 
 # --- À retenir
 MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.']
 def dcourt(s):
     try: d = date.fromisoformat(s); return f'{d.day} {MOIS[d.month-1]}'
     except ValueError: return ''
-fl = ''.join(f'<li class="s-{E(r["sens"])} i-{E(r["importance"])}"><b>{E(r["titre"])}</b><span class="meta"><em>{E(r["categorie"])} · {dcourt(r["date"])}</em> — {E(r["detail"])}</span></li>'
+fl = ''.join(f'<li class="s-{E(r["sens"])} i-{E(r["importance"])}"><details><summary><span class="sd"></span><b>{E(r["titre"])}</b><span class="sc">{E(r["categorie"])} · {dcourt(r["date"])}</span></summary><p class="meta">{E(r["detail"])}</p></details></li>'
              for r in sorted(faits, key=lambda r: 0 if r['importance'] == 'haute' else 1))
-parts.append(f'<section class="card wide" id="a-retenir"><h2>À retenir</h2><ul class="faits">{fl}</ul></section>')
+parts.append(f'<section class="card wide" id="a-retenir"><h2>À retenir</h2><ul class="faits">{fl}</ul><p class="note">Touchez un titre pour le détail.</p></section>')
 
 # --- Agenda
 JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']
@@ -313,7 +313,7 @@ for t, n, k in KPI:
         v = min(0, (c / hy - 1) * 100)
         ddb = f'<span class="kb"><i style="width:{min(100, abs(v) * 2):.0f}%"></i></span><span class="kbl">{fr(v, 1).join(["−", ""]) if v < 0 else "0"} % sous le plus haut 2026</span>'
     tiles += f'<div class="kpi {cls} kk-{k}"><span class="kn">{E(n)}</span><span class="kv">{lv}</span>{dd}<span class="ks">{sub}</span>{ddb}</div>'
-sec_kpi = f'<section class="kpis wide" id="tableau">{tiles}</section>'
+sec_kpi = f'<div class="kpis" id="grands-mouvements">{tiles}</div>'
 
 # Baromètre des 70 plus grandes capitalisations (top 35 US + top 35 Europe/Asie)
 allz = [r for r in tz if num(r['var_jour_pct']) is not None]
@@ -360,7 +360,7 @@ h2.sec{font:300 22px/1.2 Georgia,"Times New Roman",serif;text-transform:none;let
 .pts li{padding:8px 0;border-top:1px solid var(--line);font-size:13.5px;color:#cfcfd4}
 .pts b{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--tx);font-weight:500;margin-bottom:2px}
 /* Tuiles */
-.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:16px}
 .kpi{background:var(--card);padding:12px 14px;display:flex;flex-direction:column;gap:1px;min-width:0}
 .kn{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kv{font:300 22px/1.25 Georgia,"Times New Roman",serif;font-variant-numeric:tabular-nums}
 .kd{font-size:13.5px;font-weight:500;font-variant-numeric:tabular-nums}.ks{font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums}
@@ -373,8 +373,8 @@ h2.sec{font:300 22px/1.2 Georgia,"Times New Roman",serif;text-transform:none;let
 .mv small{color:var(--dim);margin-left:6px;font-size:11px}.mv li span:last-child{font-weight:500}
 /* À retenir */
 .faits{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
-.faits li{padding:10px 0;border-top:1px solid var(--line)}
-.faits li b{display:block;font-size:14px;font-weight:500;color:var(--tx)}.faits li.i-haute b{font-weight:600}.meta{display:block;font-size:12.5px;color:var(--mut);margin-top:3px}.meta em{font-style:normal;color:var(--blue)}
+.faits li{border-top:1px solid var(--line)}.faits summary{list-style:none;cursor:pointer;padding:9px 0;display:grid;grid-template-columns:8px 1fr;gap:4px 10px;align-items:baseline}.faits summary::-webkit-details-marker{display:none}.sd{width:7px;height:7px;border-radius:50%;background:var(--dim);transform:translateY(-1px)}.s-hausse .sd{background:var(--up)}.s-baisse .sd{background:var(--dn)}.s-a_venir .sd{background:var(--blue)}.sc{grid-column:2;font-size:11.5px;color:var(--blue)}.faits details[open] summary b{color:var(--tx)}.faits .meta{margin:0 0 10px 18px}
+.faits li b{font-size:14px;font-weight:500;color:var(--tx)}.faits li.i-haute b{font-weight:600}.meta{display:block;font-size:12.5px;color:var(--mut);margin-top:3px}.meta em{font-style:normal;color:var(--blue)}
 /* Agenda */
 .day{margin:14px 0 2px;font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--blue);font-weight:500}.day:first-of-type{margin-top:0}
 .ev{display:grid;grid-template-columns:50px 10px 1fr;gap:6px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
@@ -404,7 +404,7 @@ h2.sec{font:300 22px/1.2 Georgia,"Times New Roman",serif;text-transform:none;let
 """
 doc = f"""<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Suivi marchés</title><style>{CSS}</style></head>
 <body><main><header><h1>Suivi <span>marchés</span></h1><p>Mis à jour le <b>{E(stamp)}</b> (heure de Luxembourg) · données TradingView et presse financière</p></header>
-{parts[0]}<nav class="nav"><a href="#tableau">Tableau</a><a href="#a-retenir">À retenir</a><a href="#agenda">Agenda</a><a href="#barometre">Géants</a><a href="#essentiel">L'essentiel</a><a href="#drawdowns">Drawdowns</a><a href="#volatilite">Volatilité</a><a href="#top35">Top 35</a><a href="#courbe-taux">Taux</a><a href="#devises">Devises</a><a href="#matieres-premieres">Matières</a><a href="#banques-centrales">Banques centrales</a><a href="#inflation">Inflation</a><a href="#pmi">PMI</a></nav>{sec_kpi}{parts[1]}{parts[2]}{sec_baro}{parts[3]}{parts[4]}{sec_vol}{parts[5]}{sec_mkt}{sec_macro}
+{parts[0].replace("@@KPI@@", sec_kpi)}<nav class="nav"><a href="#en-bref">En bref</a><a href="#a-retenir">À retenir</a><a href="#volatilite">Volatilité</a><a href="#essentiel">L'essentiel</a><a href="#drawdowns">Drawdowns</a><a href="#agenda">Agenda</a><a href="#barometre">Géants</a><a href="#top35">Top 35</a><a href="#courbe-taux">Taux</a><a href="#spreads">Spreads</a><a href="#devises">Devises</a><a href="#matieres-premieres">Matières</a><a href="#banques-centrales">Banques centrales</a><a href="#inflation">Inflation</a><a href="#pmi">PMI</a><a href="#croissance">Croissance</a></nav>{parts[1]}<h2 class="sec" id="une">À la une</h2>{sec_vol}{parts[3]}{parts[4]}{parts[2]}<h2 class="sec" id="geants">Les géants de la cote</h2>{sec_baro}{parts[5]}{sec_mkt}{sec_macro}
 <footer>Page générée automatiquement. Variations en %, sauf taux (points de base). Les cours US sont intraday si la bourse américaine est ouverte au moment de la mise à jour. Information, pas un conseil en investissement.</footer></main></body></html>"""
 os.makedirs(out, exist_ok=True)
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(doc)
