@@ -64,7 +64,7 @@ def pbch(c, p):
 week = ''
 sp = load('semaine_plus')
 _s = {r['indice']: r for r in sem}; _p = {r['indice']: r for r in sp}
-fresh = sp and (not sem or ('S&P 500' in _s and 'S&P 500' in _p and num(_s['S&P 500'].get('cloture')) is not None and abs(num(_s['S&P 500']['cloture']) - num(_p['S&P 500']['cloture'])) < 0.5))
+fresh = False and sp and (not sem or ('S&P 500' in _s and 'S&P 500' in _p and num(_s['S&P 500'].get('cloture')) is not None and abs(num(_s['S&P 500']['cloture']) - num(_p['S&P 500']['cloture'])) < 0.5))
 WMAP = {'S&P 500': 'SP:SPX', 'Nasdaq 100': 'NASDAQ:NDX', 'Euro Stoxx 50': 'TVC:SX5E', 'Nikkei 225': 'TVC:NI225', 'Hang Seng (Chine)': 'HSI:HSI', 'EUR/USD': 'FX:EURUSD', 'Taux US 10 ans (pb)': 'TVC:US10Y', 'Or': 'TVC:GOLD', 'Brent': 'ICEEUR:BRN1!', 'Bitcoin': 'BITSTAMP:BTCUSD'}
 def wcell(v, rate, cls=''):
     x = num(v)
@@ -95,8 +95,14 @@ if fresh:
     week = ('<div class="wkwrap"><table class="wk wk2"><thead><tr><th></th><th>Lun</th><th>Mar</th><th>Mer</th><th>Jeu</th><th>Ven</th><th class="w">Semaine</th><th class="pm">1 mois</th><th class="py">YTD</th></tr></thead>'
             f'<tbody>{rows}</tbody></table></div>{rate_line}<p class="bnote">Variation à la clôture de chaque séance, en %. Les cases se remplissent au fil de la semaine et repartent de zéro chaque lundi. « Semaine » : dernière clôture contre celle du vendredi précédent (Bitcoin : sur 7 jours, week-end compris).</p>')
 elif sem:
-    rows = ''.join('<tr><td>' + E(r['indice']) + '</td>' + ''.join(f'<td{" class=w" if f == "semaine" else ""}>{pct(r[f])}</td>' for f in ['lun', 'mar', 'mer', 'jeu', 'ven', 'semaine']) + '</tr>' for r in sem)
-    week = f'<table class="wk"><thead><tr><th></th><th>Lun</th><th>Mar</th><th>Mer</th><th>Jeu</th><th>Ven</th><th>Sem.</th></tr></thead><tbody>{rows}</tbody></table>'
+    MAP2 = {'S&P 500': 'SP:SPX', 'Nasdaq 100': 'NASDAQ:NDX'}
+    rows = ''
+    for r in sem:
+        w = wl.get(MAP2.get(r['indice'], ''))
+        rows += ('<tr><td>' + E(r['indice']) + '</td>' + ''.join(f'<td>{pct(r[f])}</td>' for f in ['lun', 'mar', 'mer', 'jeu', 'ven'])
+                 + f'<td class="w">{pct(r["semaine"])}</td><td class="pm">{pct(w["perf_1m_pct"]) if w else "—"}</td><td>{pct(w["perf_ytd_pct"]) if w else "—"}</td></tr>')
+    week = ('<div class="wkwrap"><table class="wk wk3"><thead><tr><th></th><th>Lun</th><th>Mar</th><th>Mer</th><th>Jeu</th><th>Ven</th><th class="w">Sem.</th><th class="pm">1 mois</th><th>YTD</th></tr></thead>'
+            f'<tbody>{rows}</tbody></table></div><p class="bnote">Variation à la clôture de chaque séance, en %. Les cases se remplissent au fil de la semaine et repartent de zéro chaque lundi.</p>')
 pts = ''
 for r in sorted([r for r in syn if r['type'] == 'point'], key=lambda r: int(r['ordre'])):
     t = r['texte']; i = t.find(' : ')
@@ -506,6 +512,8 @@ h2.sec{font:300 22px/1.2 Georgia,"Times New Roman",serif;text-transform:none;let
 @media(max-width:820px){.bmk{grid-template-columns:1fr;gap:16px}.bt{font-size:12.5px}}
 .bref{min-width:0}.rline{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;margin:10px 0 0;padding:9px 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}.rline b{font-weight:500;color:var(--tx);margin-right:4px}.rline em{font-style:normal;color:var(--tx);font-variant-numeric:tabular-nums}.lvl{color:var(--mut);font-size:12px;margin-left:6px;white-space:nowrap}.wkwrap{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}.wk2 th:first-child,.wk2 td:first-child{position:sticky;left:0;background:var(--card);z-index:1}.wk2{min-width:640px}.wk2 th:first-child,.wk2 td:first-child{width:19%}.wk2 td.pm,.wk2 th.pm{border-left:1px solid var(--line2)}.wk2 td.w,.wk2 th.w{border-left:1px solid var(--line2)}.wk2 td.mj span,.wk2 td.py span,.wk2 td.pm span,.wk2 td.pw span{font-weight:400}.wk2 td{font-size:13.5px}
 .ess2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}.ess col.c1{width:31%}.ess col.c2{width:15%}.dds{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}.pts li.n-auto{color:#bdbdc4}.pts li.n-auto b{color:var(--blue)}.fh{display:grid;grid-template-columns:8px 1fr;gap:2px 10px;align-items:baseline}.faits li{padding:10px 0}.faits .meta{margin:4px 0 0 18px}
+.wk3 td.pm,.wk3 th.pm{border-left:1px solid var(--line)}
+@media(max-width:520px){.wk3{min-width:500px;font-size:12.5px}.wk3 th:first-child,.wk3 td:first-child{width:18%;position:sticky;left:0;background:var(--card);z-index:1}}
 @media(max-width:900px){.ess2,.dds{grid-template-columns:1fr}}
 @media(max-width:900px){.baro{grid-template-columns:1fr 1fr}.baro>div:first-child{grid-column:1/-1}}
 @media(max-width:820px){main,.grid2{grid-template-columns:1fr}.faits{grid-template-columns:1fr}.t{font-size:12.5px}.dd{grid-template-columns:96px 1fr 56px 52px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kv{font-size:20px}}
