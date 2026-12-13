@@ -64,7 +64,7 @@ for r in sorted([r for r in syn if r['type'] == 'point'], key=lambda r: int(r['o
     t = r['texte']; i = t.find(' : ')
     body = f'<b>{E(t[:i])}</b>{E(t[i+3:])}' if 0 < i < 40 else E(t)
     pts += f'<li class="n-{E(r["niveau"])}">{body}</li>'
-parts.append(f'<section class="bref" id="en-bref"><h2>Le marché en bref</h2><div class="chips">{chips}</div>{week}@@KPI@@<ul class="pts">{pts}</ul></section>')
+parts.append(f'<section class="bref" id="en-bref"><h2>Le marché en bref <span class="kick">Ce qu\'il faut savoir aujourd\'hui</span></h2><div class="chips">{chips}</div>{week}@@KPI@@<ul class="pts">{pts}</ul></section>')
 
 # --- À retenir
 MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.']
@@ -84,7 +84,7 @@ for r in sorted([r for r in ag if r['date'] >= today], key=lambda r: r['date'] +
         last = r['date']; d = date.fromisoformat(r['date'])
         agh += f'<div class="day">{JOURS[d.weekday()]} {d.day} {MOIS[d.month-1]}</div>'
     agh += f'<div class="ev"><span class="h">{E(r["heure"])}</span><span class="dot {E(r["importance"])}"></span><span><b>{E(r["titre"])}</b> <span class="crt">{E(r["court"])}</span><br><small>{E(r["enjeu"])}</small></span></div>'
-parts.append(f'<section class="card wide" id="agenda"><h2>Prochains rendez-vous</h2>{agh}<p class="note">Heure de Luxembourg ; point rouge = impact fort.</p></section>')
+parts.append(f'<section class="card wide" id="agenda"><h2>À surveiller · prochains rendez-vous</h2>{agh}<p class="note">Heure de Luxembourg ; point rouge = impact fort.</p></section>')
 
 # --- L'essentiel
 GROUPS = [('Actions', [('SP:SPX', 'S&P 500'), ('NASDAQ:NDX', 'Nasdaq 100'), ('NASDAQ:SOX', 'Semi-conducteurs (SOX)'), ('AMEX:URTH', 'MSCI World (ETF, $)'), ('AMEX:AAXJ', 'MSCI Asie hors Japon'), ('AMEX:EEM', 'MSCI Émergents'), ('TVC:SX5E', 'Euro Stoxx 50'), ('TVC:SXXP', 'Stoxx 600'), ('XETR:DAX', 'DAX'), ('EURONEXT:PX1', 'CAC 40'), ('TVC:NI225', 'Nikkei 225'), ('HSI:HSI', 'Hang Seng'), ('KRX:KOSPI', 'Kospi')]),
@@ -106,7 +106,7 @@ for g, items in GROUPS:
             lv = price(r['cours'])
             cells = ''.join(f'<td>{pct(r[f])}</td>' for f in ['var_jour_pct', 'perf_1s_pct', 'perf_1m_pct', 'perf_ytd_pct'])
         rows += f'<tr><td>{E(lab)}</td><td class="lv">{lv}</td>{cells}</tr>'
-parts.append(f'<section class="card" id="essentiel"><h2>L\'essentiel</h2><table class="t"><colgroup><col class="c1"><col class="c2"><col><col><col><col></colgroup><thead><tr><th></th><th>Niveau</th><th>Jour</th><th>Sem.</th><th>1 mois</th><th>YTD</th></tr></thead><tbody>{rows}</tbody></table></section>')
+parts.append(f'<section class="card" id="essentiel-eco"><h2>L\'essentiel en un coup d\'œil</h2><table class="t"><colgroup><col class="c1"><col class="c2"><col><col><col><col></colgroup><thead><tr><th></th><th>Niveau</th><th>Jour</th><th>Sem.</th><th>1 mois</th><th>YTD</th></tr></thead><tbody>{rows}</tbody></table></section>')
 
 # --- Drawdowns
 DD = [('SP:SPX', 'S&P 500'), ('NASDAQ:NDX', 'Nasdaq 100'), ('AMEX:URTH', 'MSCI World'), ('AMEX:AAXJ', 'MSCI Asie ex-Japon'), ('NASDAQ:SOX', 'Semi-conducteurs'), ('TVC:SX5E', 'Euro Stoxx 50'), ('XETR:DAX', 'DAX'), ('EURONEXT:PX1', 'CAC 40'), ('TVC:NI225', 'Nikkei 225'), ('HSI:HSI', 'Hang Seng'), ('TVC:GOLD', 'Or'), ('TVC:SILVER', 'Argent'), ('ICEEUR:BRN1!', 'Brent'), ('BITSTAMP:BTCUSD', 'Bitcoin'), ('BITSTAMP:ETHUSD', 'Ethereum'), ('NASDAQ:NVDA', 'Nvidia')]
@@ -122,7 +122,7 @@ for t, n in DD:
 dd.sort()
 worst = min([-1] + [x[0] for x in dd])
 ddh = ''.join(f'<div class="dd"><span>{E(n)}</span><span class="bar"><i style="width:{max(2, round(v / worst * 100))}%" class="{"deep" if v <= -20 else "mid" if v <= -10 else ""}"></i></span><b>{pct(v)}{s}</b><span class="f">{pct(vh) if vh is not None else "—"}</span></div>' for v, n, s, vh in dd)
-parts.append(f'<section class="card" id="drawdowns"><h2>Drawdowns</h2><div class="dds">{ddh}</div><p class="note">Premier chiffre : recul depuis le plus haut de 2026 ; en gris : depuis le plus haut historique. * = plus haut sur 52 semaines.</p></section>')
+parts.append(f'<section class="card" id="regle-dca"><h2>Drawdowns</h2><div class="dds">{ddh}</div><p class="note">Premier chiffre : recul depuis le plus haut de 2026 ; en gris : depuis le plus haut historique. * = plus haut sur 52 semaines.</p></section>')
 
 # --- Top 35
 def heat(v, scale):
@@ -135,7 +135,7 @@ def topt(z, titre):
     rs = sorted([r for r in tz if r['zone'] == z], key=lambda r: int(r['rang']))
     b = ''.join(f'<tr><td><span class="rk">{E(r["rang"])}</span>{E(r["nom_court"])}</td><td class="hc2"{heat(r["var_jour_pct"], 5)}>{pct(r["var_jour_pct"])}</td><td class="hc2"{heat(r["perf_1m_pct"], 20)}>{pct(r["perf_1m_pct"])}</td><td class="hc2"{heat(r["perf_ytd_pct"], 60)}>{pct(r["perf_ytd_pct"], 0)}</td><td class="f">{fr(num(r["capi_md_usd"]), 0)}</td></tr>' for r in rs)
     return f'<div class="card"><h2>{titre}</h2><table class="t top"><colgroup><col class="c1"><col><col><col><col></colgroup><thead><tr><th>Société</th><th>Jour</th><th>1 mois</th><th>YTD</th><th>Md$</th></tr></thead><tbody>{b}</tbody></table></div>'
-parts.append(f'<section class="grid2" id="top35">{topt("US", "Top 35 États-Unis")}{topt("EUROPE_ASIE", "Top 35 Europe et Asie")}</section>')
+parts.append(f'<section class="grid2" id="top25">{topt("US", "États-Unis")}{topt("EUROPE_ASIE", "Europe et Asie")}</section>')
 
 
 # ================= Sections ajoutées : volatilité, marchés, macro =================
@@ -334,12 +334,19 @@ sec_baro = (f'<section class="card wide" id="barometre"><h2>Baromètre des géan
             f'<div><h3>Depuis janvier · en tête</h3><ol class="mv">{movers("perf_ytd_pct", True)}</ol><h3>Depuis janvier · en queue</h3><ol class="mv">{movers("perf_ytd_pct", False)}</ol></div></div>'
             f'<p class="note">Calculé sur le top 35 États-Unis et le top 35 Europe + Asie ; moyennes pondérées par la capitalisation.</p></section>') if allz else ''
 
+def leadv(t, f='var_jour_pct'):
+    r = wl.get(t)
+    return pct(r[f], 2) if r else '—'
+r10 = wl.get('TVC:US10Y')
+lead = (f'Dernière séance : S&P 500 <b>{leadv("SP:SPX")}</b>, Nasdaq 100 <b>{leadv("NASDAQ:NDX")}</b>, MSCI World <b>{leadv("AMEX:URTH")}</b>, Euro Stoxx 50 <b>{leadv("TVC:SX5E")}</b>, '
+        f'Bitcoin <b>{leadv("BITSTAMP:BTCUSD")}</b>, once d\'or <b>{leadv("TVC:GOLD")}</b>, immobilier US (ITB) <b>{leadv("AMEX:ITB")}</b>. Taux US 10 ans <b>{fr(num(r10["cours"]), 2) + " %" if r10 else "—"}</b>.')
+
 CSS = """
 :root{--bg:#0b0b0c;--card:#121214;--card2:#18181b;--line:#26262a;--line2:#323238;--tx:#ececee;--mut:#9a9aa2;--dim:#66666e;--up:#4cc26a;--dn:#ef5b52;--blue:#5b9dff}
 *{box-sizing:border-box}html{background:var(--bg)}body{margin:0;font:14.5px/1.55 -apple-system,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased}
 main{max-width:1200px;margin:0 auto;padding:28px 20px 48px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.wide,header,.bref,.grid2,h2.sec,.nav,footer{grid-column:1/-1}
-header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.wide,header,.bref,.grid2,h2.sec,.nav,footer,.note.wide{grid-column:1/-1}
+header{display:flex;flex-direction:column;gap:6px;padding-bottom:14px;border-bottom:1px solid var(--line)}.lead{font-size:14px!important;color:var(--mut)!important;line-height:1.6}.lead b{font-weight:500}.kick{text-transform:none;letter-spacing:0;color:var(--dim);font-size:12px;margin-left:8px}
 h1{font:300 30px/1.1 Georgia,"Times New Roman",serif;letter-spacing:-.01em;margin:0}h1 span{color:inherit}header p{margin:0;color:var(--mut);font-size:12.5px}header b{color:var(--tx);font-weight:500}
 h2{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--mut);margin:0 0 12px;font-weight:500}
 h3{font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);margin:12px 0 4px;font-weight:500}
@@ -403,8 +410,8 @@ h2.sec{font:300 22px/1.2 Georgia,"Times New Roman",serif;text-transform:none;let
 @media(max-width:520px){.baro{grid-template-columns:1fr}main{padding:16px 14px 32px}.nav{gap:4px 12px}}
 """
 doc = f"""<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Suivi marchés</title><style>{CSS}</style></head>
-<body><main><header><h1>Suivi <span>marchés</span></h1><p>Mis à jour le <b>{E(stamp)}</b> (heure de Luxembourg) · données TradingView et presse financière</p></header>
-{parts[0].replace("@@KPI@@", sec_kpi)}<nav class="nav"><a href="#en-bref">En bref</a><a href="#a-retenir">À retenir</a><a href="#volatilite">Volatilité</a><a href="#essentiel">L'essentiel</a><a href="#drawdowns">Drawdowns</a><a href="#agenda">Agenda</a><a href="#barometre">Géants</a><a href="#top35">Top 35</a><a href="#courbe-taux">Taux</a><a href="#spreads">Spreads</a><a href="#devises">Devises</a><a href="#matieres-premieres">Matières</a><a href="#banques-centrales">Banques centrales</a><a href="#inflation">Inflation</a><a href="#pmi">PMI</a><a href="#croissance">Croissance</a></nav>{parts[1]}<h2 class="sec" id="une">À la une</h2>{sec_vol}{parts[3]}{parts[4]}{parts[2]}<h2 class="sec" id="geants">Les géants de la cote</h2>{sec_baro}{parts[5]}{sec_mkt}{sec_macro}
+<body><main><header><h1>Suivi marchés</h1><p class="lead">{lead}</p><p>Mis à jour le <b>{E(stamp)}</b> (heure de Luxembourg)</p></header>
+{parts[0].replace("@@KPI@@", sec_kpi)}{parts[1]}<nav class="nav"><a href="#en-bref">En bref</a><a href="#a-retenir">À retenir</a><a href="#une">À la une</a><a href="#essentiel-eco">L'essentiel</a><a href="#regle-dca">Drawdowns</a><a href="#top25">Top 35</a><a href="#courbe-taux">Taux</a><a href="#spreads">Spreads</a><a href="#devises">Devises</a><a href="#matieres-premieres">Matières</a><a href="#banques-centrales">Banques centrales</a><a href="#inflation">Inflation</a><a href="#pmi">PMI</a><a href="#croissance">Croissance</a></nav><h2 class="sec" id="une">À la une</h2>{sec_vol}{parts[3]}{parts[4]}{parts[2]}<h2 class="sec" id="top-capis">Top 35 des capitalisations</h2>{sec_baro}{parts[5]}<p class="note wide">Actions uniquement, classées par capitalisation boursière en milliards de dollars. Europe et Asie classées ensemble, selon le découpage géographique MSCI (Europe développée ; Asie développée et émergente). Variations en %.</p>{sec_mkt}{sec_macro}
 <footer>Page générée automatiquement. Variations en %, sauf taux (points de base). Les cours US sont intraday si la bourse américaine est ouverte au moment de la mise à jour. Information, pas un conseil en investissement.</footer></main></body></html>"""
 os.makedirs(out, exist_ok=True)
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(doc)
