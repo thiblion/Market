@@ -341,6 +341,24 @@ r10 = wl.get('TVC:US10Y')
 lead = (f'Dernière séance : S&P 500 <b>{leadv("SP:SPX")}</b>, Nasdaq 100 <b>{leadv("NASDAQ:NDX")}</b>, MSCI World <b>{leadv("AMEX:URTH")}</b>, Euro Stoxx 50 <b>{leadv("TVC:SX5E")}</b>, '
         f'Bitcoin <b>{leadv("BITSTAMP:BTCUSD")}</b>, once d\'or <b>{leadv("TVC:GOLD")}</b>, immobilier US (ITB) <b>{leadv("AMEX:ITB")}</b>. Taux US 10 ans <b>{fr(num(r10["cours"]), 2) + " %" if r10 else "—"}</b>.')
 
+# ================= Marché en bref : principales valeurs =================
+BREF_L = ('Actions', [('AMEX:URTH', 'MSCI World'), ('SP:SPX', 'S&P 500'), ('NASDAQ:NDX', 'Nasdaq 100'), ('TVC:SX5E', 'Euro Stoxx 50'), ('XETR:DAX', 'DAX'), ('EURONEXT:PX1', 'CAC 40'), ('TVC:NI225', 'Nikkei 225'), ('AMEX:AAXJ', 'Asie hors Japon'), ('AMEX:ITB', 'Immobilier US (ITB)')])
+BREF_R = ('Taux, devises, matières, crypto', [('TVC:US10Y', 'Taux US 10 ans'), ('TVC:DE10Y', 'Bund 10 ans'), ('FX:EURUSD', 'EUR/USD'), ('TVC:DXY', 'Dollar (DXY)'), ('TVC:GOLD', 'Or'), ('ICEEUR:BRN1!', 'Brent'), ('BITSTAMP:BTCUSD', 'Bitcoin'), ('CBOE:VIX', 'VIX')])
+def bref_tab(title, items):
+    b = ''
+    for t, lab in items:
+        r = wl.get(t)
+        if not r: continue
+        if t.startswith('TVC:US') or t.startswith('TVC:DE'):
+            lv = fr(num(r['cours']), 2) + ' %'
+            cells = ''.join(f'<td>{bpv(pbch(r["cours"], r[f]))}</td>' for f in ['var_jour_pct', 'perf_1s_pct', 'perf_ytd_pct'])
+        else:
+            lv = fr(num(r['cours']), 4) if t.startswith('FX:') else price(r['cours'])
+            cells = ''.join(f'<td>{pct(r[f])}</td>' for f in ['var_jour_pct', 'perf_1s_pct', 'perf_ytd_pct'])
+        b += f'<tr><td>{E(lab)}</td><td class="lv">{lv}</td>{cells}</tr>'
+    return f'<table class="bt"><thead><tr><th>{E(title)}</th><th>Niveau</th><th>Jour</th><th>Sem.</th><th>YTD</th></tr></thead><tbody>{b}</tbody></table>'
+sec_bref_mkt = f'<div class="bmk">{bref_tab(*BREF_L)}{bref_tab(*BREF_R)}</div><p class="bnote">Taux : niveau en %, variations en points de base. Autres lignes : variations en %. Détail complet plus bas, dans « L\'essentiel en un coup d\'œil ».</p>'
+
 CSS = """
 :root{--bg:#0b0b0c;--card:#121214;--card2:#18181b;--line:#26262a;--line2:#323238;--tx:#ececee;--mut:#9a9aa2;--dim:#66666e;--up:#4cc26a;--dn:#ef5b52;--blue:#5b9dff}
 *{box-sizing:border-box}html{background:var(--bg)}body{margin:0;font:14.5px/1.55 -apple-system,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased}
@@ -405,13 +423,16 @@ h2.sec{font:300 22px/1.2 Georgia,"Times New Roman",serif;text-transform:none;let
 .c5 col.c1{width:28%}.cb tr.sub td{white-space:normal;text-align:left;border-bottom:1px solid var(--line2);padding:2px 3px 10px}.next{font-size:12.5px;margin-bottom:5px}.nl{color:var(--blue)}.np{color:var(--dim);font-size:11.5px}
 .hist{display:flex;flex-wrap:wrap;gap:4px 12px}.hc{font-size:11.5px;font-weight:500}.hc small{font-weight:400;color:var(--dim);margin-right:4px}.hc.up{color:var(--dn)}.hc.dn{color:var(--up)}
 .note{font-size:11.5px;color:var(--dim);margin:12px 0 0}footer{font-size:11.5px;color:var(--dim);border-top:1px solid var(--line);padding-top:12px}
+.bmk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:18px}.bt{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13.5px}.bt th{font-size:10.5px;color:var(--dim);text-align:right;font-weight:500;text-transform:uppercase;letter-spacing:.08em;padding:4px 3px 6px;border-bottom:1px solid var(--line2)}.bt th:first-child{text-align:left;color:var(--blue);width:38%}.bt td{padding:6px 3px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden}.bt td:first-child{text-align:left;white-space:normal}.bt .lv{color:var(--tx)}.bnote{font-size:11.5px;color:var(--dim);margin:8px 0 0}
+@media(max-width:520px){.wk{font-size:12px}.wk th{font-size:9.5px;letter-spacing:.02em;padding:4px 1px}.wk td{padding:6px 1px}.wk th:first-child,.wk td:first-child{width:23%;font-size:12.5px}}
+@media(max-width:820px){.bmk{grid-template-columns:1fr;gap:16px}.bt{font-size:12.5px}}
 @media(max-width:900px){.baro{grid-template-columns:1fr 1fr}.baro>div:first-child{grid-column:1/-1}}
 @media(max-width:820px){main,.grid2{grid-template-columns:1fr}.faits{grid-template-columns:1fr}.t{font-size:12.5px}.dd{grid-template-columns:96px 1fr 56px 52px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kv{font-size:20px}}
 @media(max-width:520px){.baro{grid-template-columns:1fr}main{padding:16px 14px 32px}.nav{gap:4px 12px}}
 """
 doc = f"""<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Suivi marchés</title><style>{CSS}</style></head>
 <body><main><header><h1>Suivi marchés</h1><p class="lead">{lead}</p><p>Mis à jour le <b>{E(stamp)}</b> (heure de Luxembourg)</p></header>
-{parts[0].replace("@@KPI@@", "")}{parts[1]}<nav class="nav"><a href="#en-bref">En bref</a><a href="#a-retenir">À retenir</a><a href="#une">À la une</a><a href="#essentiel-eco">L'essentiel</a><a href="#regle-dca">Drawdowns</a><a href="#top25">Top 35</a><a href="#courbe-taux">Taux</a><a href="#spreads">Spreads</a><a href="#devises">Devises</a><a href="#matieres-premieres">Matières</a><a href="#banques-centrales">Banques centrales</a><a href="#inflation">Inflation</a><a href="#pmi">PMI</a><a href="#croissance">Croissance</a></nav><h2 class="sec" id="une">À la une</h2>{sec_vol}{parts[3]}{parts[4]}{parts[2]}<h2 class="sec" id="top-capis">Top 35 des capitalisations</h2>{sec_baro}{parts[5]}<p class="note wide">Actions uniquement, classées par capitalisation boursière en milliards de dollars. Europe et Asie classées ensemble, selon le découpage géographique MSCI (Europe développée ; Asie développée et émergente). Variations en %.</p>{sec_mkt}{sec_macro}
+{parts[0].replace("@@KPI@@", sec_bref_mkt)}{parts[1]}<nav class="nav"><a href="#en-bref">En bref</a><a href="#a-retenir">À retenir</a><a href="#une">À la une</a><a href="#essentiel-eco">L'essentiel</a><a href="#regle-dca">Drawdowns</a><a href="#top25">Top 35</a><a href="#courbe-taux">Taux</a><a href="#spreads">Spreads</a><a href="#devises">Devises</a><a href="#matieres-premieres">Matières</a><a href="#banques-centrales">Banques centrales</a><a href="#inflation">Inflation</a><a href="#pmi">PMI</a><a href="#croissance">Croissance</a></nav><h2 class="sec" id="une">À la une</h2>{sec_vol}{parts[3]}{parts[4]}{parts[2]}<h2 class="sec" id="top-capis">Top 35 des capitalisations</h2>{sec_baro}{parts[5]}<p class="note wide">Actions uniquement, classées par capitalisation boursière en milliards de dollars. Europe et Asie classées ensemble, selon le découpage géographique MSCI (Europe développée ; Asie développée et émergente). Variations en %.</p>{sec_mkt}{sec_macro}
 <footer>Page générée automatiquement. Variations en %, sauf taux (points de base). Les cours US sont intraday si la bourse américaine est ouverte au moment de la mise à jour. Information, pas un conseil en investissement.</footer></main></body></html>"""
 os.makedirs(out, exist_ok=True)
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(doc)
