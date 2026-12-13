@@ -70,7 +70,7 @@ def wcell(v, rate, cls=''):
     if rate:
         d = round(x) if abs(x - round(x)) < 1e-9 else x
         txt = ('+' if x > 0 else '−' if x < 0 else '') + (fr(abs(d), 0) if isinstance(d, int) else fr(abs(d), 1))
-        return f'<td{cls}><span class="{"u" if x > 0 else "d" if x < 0 else "f"}">{txt}</span></td>'
+        return f'<td{cls}><span class="{"u" if x > 0 else "d" if x < 0 else "f"}">{txt} pb</span></td>'
     return f'<td{cls}>{pct(x, 1)}</td>'
 if fresh:
     rows = ''
@@ -79,10 +79,12 @@ if fresh:
         w = wl.get(WMAP.get(r['indice'], ''))
         m1 = (pbch(w['cours'], w['perf_1m_pct']) if rate else w['perf_1m_pct']) if w else None
         yt = (pbch(w['cours'], w['perf_ytd_pct']) if rate else w['perf_ytd_pct']) if w else None
-        rows += ('<tr><td>' + E(r['indice']) + '</td>' + wcell(yt, rate, ' class="py"') + wcell(m1, rate, ' class="pm"') + wcell(r['sem_prec'], rate, ' class="pw"')
+        lab = E(r['indice'])
+        if rate and w: lab = 'Taux US 10 ans <small class="lvl">' + fr(num(w['cours']), 2) + ' %</small>'
+        rows += ('<tr><td>' + lab + '</td>' + wcell(yt, rate, ' class="py"') + wcell(m1, rate, ' class="pm"') + wcell(r['sem_prec'], rate, ' class="pw"')
                  + wcell(r['semaine'], rate, ' class="w"') + wcell(r['moy_jour'], rate, ' class="mj"') + '</tr>')
     week = ('<div class="wkwrap"><table class="wk wk2"><thead><tr><th></th><th class="py">YTD</th><th class="pm">1 mois</th><th class="pw">Sem. passée</th><th class="w">Semaine</th><th class="mj">Moy./jour</th></tr></thead>'
-            f'<tbody>{rows}</tbody></table></div><p class="bnote">Variations à la clôture, en % (taux : en points de base). « Semaine » : dernière clôture contre celle du vendredi précédent ; « Moy./jour » : moyenne des variations journalières de la semaine.</p>')
+            f'<tbody>{rows}</tbody></table></div><p class="bnote">Variations à la clôture, en %. Taux US 10 ans : niveau actuel à côté du nom, variations en points de base (pb ; 100 pb = 1 point de %). « Semaine » : dernière clôture contre celle du vendredi précédent ; « Moy./jour » : moyenne des variations journalières de la semaine.</p>')
 elif sem:
     rows = ''.join('<tr><td>' + E(r['indice']) + '</td>' + ''.join(f'<td{" class=w" if f == "semaine" else ""}>{pct(r[f])}</td>' for f in ['lun', 'mar', 'mer', 'jeu', 'ven', 'semaine']) + '</tr>' for r in sem)
     week = f'<table class="wk"><thead><tr><th></th><th>Lun</th><th>Mar</th><th>Mer</th><th>Jeu</th><th>Ven</th><th>Sem.</th></tr></thead><tbody>{rows}</tbody></table>'
@@ -453,7 +455,7 @@ h2.sec{font:300 22px/1.2 Georgia,"Times New Roman",serif;text-transform:none;let
 .bmk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:18px}.bt{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13.5px}.bt th{font-size:10.5px;color:var(--dim);text-align:right;font-weight:500;text-transform:uppercase;letter-spacing:.08em;padding:4px 3px 6px;border-bottom:1px solid var(--line2)}.bt th:first-child{text-align:left;color:var(--blue);width:38%}.bt td{padding:6px 3px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden}.bt td:first-child{text-align:left;white-space:normal}.bt .lv{color:var(--tx)}.bnote{font-size:11.5px;color:var(--dim);margin:8px 0 0}
 @media(max-width:520px){.wk2 th:first-child,.wk2 td:first-child{width:27%!important}.wk2 td{padding-left:0!important;padding-right:0!important}.wk2 th{white-space:normal;line-height:1.2;vertical-align:bottom}.wk2 td{font-size:12px!important}.wk{font-size:12px}.wk th{font-size:9.5px;letter-spacing:.02em;padding:4px 1px}.wk td{padding:6px 1px}.wk th:first-child,.wk td:first-child{width:23%;font-size:12.5px}}
 @media(max-width:820px){.bmk{grid-template-columns:1fr;gap:16px}.bt{font-size:12.5px}}
-.bref{min-width:0}.wkwrap{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}.wk2 th:first-child,.wk2 td:first-child{position:sticky;left:0;background:var(--card);z-index:1}.wk2{min-width:0}.wk2 th:first-child,.wk2 td:first-child{width:30%}.wk2 td.w,.wk2 th.w{border-left:1px solid var(--line2)}.wk2 td.mj span,.wk2 td.py span,.wk2 td.pm span,.wk2 td.pw span{font-weight:400}.wk2 td{font-size:13.5px}
+.bref{min-width:0}.lvl{color:var(--mut);font-size:12px;margin-left:6px;white-space:nowrap}.wkwrap{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}.wk2 th:first-child,.wk2 td:first-child{position:sticky;left:0;background:var(--card);z-index:1}.wk2{min-width:0}.wk2 th:first-child,.wk2 td:first-child{width:30%}.wk2 td.w,.wk2 th.w{border-left:1px solid var(--line2)}.wk2 td.mj span,.wk2 td.py span,.wk2 td.pm span,.wk2 td.pw span{font-weight:400}.wk2 td{font-size:13.5px}
 @media(max-width:900px){.baro{grid-template-columns:1fr 1fr}.baro>div:first-child{grid-column:1/-1}}
 @media(max-width:820px){main,.grid2{grid-template-columns:1fr}.faits{grid-template-columns:1fr}.t{font-size:12.5px}.dd{grid-template-columns:96px 1fr 56px 52px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kv{font-size:20px}}
 @media(max-width:520px){.baro{grid-template-columns:1fr}main{padding:16px 14px 32px}.nav{gap:4px 12px}}
