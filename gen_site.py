@@ -7,7 +7,7 @@ import csv, html, os, sys
 from datetime import date
 
 src, out, stamp = sys.argv[1], sys.argv[2], sys.argv[3]
-KEEP = ('macro', 'bc_hist', 'bc_prev', 'semaine_plus', 'perf_long', 'bref_semaine')  # données publiques conservées dans le dépôt (jamais la watchlist ni le Plan DCA)
+KEEP = ('macro', 'bc_hist', 'bc_prev', 'semaine_plus', 'perf_long', 'bref_semaine', 'analyse')  # données publiques conservées dans le dépôt (jamais la watchlist ni le Plan DCA)
 def load(n):
     p = os.path.join(src, n + '.csv')
     keep = os.path.join(out, 'data', n + '.csv')
@@ -153,6 +153,10 @@ for lab, txt in []:  # points chiffrés retirés : redite des tableaux
 # Points clés : les faits « haute » de À retenir, en une ligne chacun (mis à jour chaque soir avec À retenir)
 keys = ''.join(f'<li class="k-{E(r["sens"])}"><span class="kd2"></span>{E(r["titre"])}</li>' for r in faits if r.get('importance') == 'haute')
 keys_html = f'<ul class="keys">{keys}</ul>' if keys else ''
+# Analyse rédigée pour la page GitHub (sans redite des chiffres) ; sinon les points de l'artefact
+an = load('analyse'); _ws3 = wl.get('SP:SPX')
+if an and _ws3 and num(an[0].get('sp_close')) and abs(num(an[0]['sp_close']) / num(_ws3['cours']) - 1) < 0.0005:
+    pts = ''.join(f'<li class="n-an"><b>{E(r["titre"])}</b>{E(r["texte"])}</li>' for r in sorted(an, key=lambda r: int(r['ordre'])))
 parts.append(f'<section class="bref" id="en-bref"><h2>Le marché en bref <span class="kick">Ce qu\'il faut savoir aujourd\'hui</span></h2><div class="chips">{chips}</div>{keys_html}{week}@@KPI@@<ul class="pts">{pts}</ul></section>')
 
 # --- À retenir
@@ -558,6 +562,8 @@ h2.sec{font:300 22px/1.2 Georgia,"Times New Roman",serif;text-transform:none;let
 @media(max-width:520px){.wk4{min-width:640px!important}.wk3{min-width:500px;font-size:12.5px}.wk3 th:first-child,.wk3 td:first-child{width:18%;position:sticky;left:0;background:var(--card);z-index:1}}
 .keys{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 28px}.keys li{display:grid;grid-template-columns:8px 1fr;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line);font-size:14px;font-weight:500;color:var(--tx)}.kd2{width:7px;height:7px;border-radius:50%;background:var(--blue);transform:translateY(-1px)}.k-hausse .kd2{background:var(--up)}.k-baisse .kd2{background:var(--dn)}
 @media(max-width:820px){.keys{grid-template-columns:1fr}}
+.pts li.n-an{border-top:1px solid var(--line);padding:10px 0;font-size:14px;line-height:1.6;color:#d4d4d9}.pts li.n-an b{color:var(--blue);font-size:11px;letter-spacing:.1em;margin-bottom:4px}.pts:has(.n-an){grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px}
+@media(max-width:820px){.pts:has(.n-an){grid-template-columns:1fr}}
 @media(max-width:900px){.ess2,.dds{grid-template-columns:1fr}}
 @media(max-width:900px){.baro{grid-template-columns:1fr 1fr}.baro>div:first-child{grid-column:1/-1}}
 @media(max-width:820px){main,.grid2{grid-template-columns:1fr}.faits{grid-template-columns:1fr}.t{font-size:12.5px}.dd{grid-template-columns:96px 1fr 56px 52px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kv{font-size:20px}}
