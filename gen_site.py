@@ -137,7 +137,7 @@ if wl:
         _b = sorted(_all, key=lambda r: num(r['var_jour_pct']), reverse=True)
         f3 = lambda rs: ', '.join(f"{r['nom_court']} {_pc(r['var_jour_pct'])}" for r in rs)
         auto_pts.append(('Géants de la cote', f"{_up} hausses et {len(_all) - _up} baisses parmi les 70 plus grandes capitalisations ; en tête {f3(_b[:3])} ; en queue {f3(_b[-3:][::-1])}."))
-for lab, txt in auto_pts:
+for lab, txt in []:  # points chiffrés retirés : redite des tableaux
     pts += f'<li class="n-auto"><b>{E(lab)}</b>{E(txt)}</li>'
 parts.append(f'<section class="bref" id="en-bref"><h2>Le marché en bref <span class="kick">Ce qu\'il faut savoir aujourd\'hui</span></h2><div class="chips">{chips}</div>{week}@@KPI@@<ul class="pts">{pts}</ul></section>')
 
@@ -521,7 +521,7 @@ h2.sec{font:300 22px/1.2 Georgia,"Times New Roman",serif;text-transform:none;let
 """
 doc = f"""<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Suivi marchés</title><style>{CSS}</style></head>
 <body><main><header><h1>Suivi marchés</h1><p class="lead">{lead}</p><p>Mis à jour le <b>{E(stamp)}</b> (heure de Luxembourg)</p></header>
-{parts[0].replace("@@KPI@@", "")}{parts[1]}<nav class="nav"><a href="#en-bref">En bref</a><a href="#a-retenir">À retenir</a><a href="#une">À la une</a><a href="#essentiel-eco">L'essentiel</a><a href="#regle-dca">Drawdowns</a><a href="#top25">Top 35</a><a href="#courbe-taux">Taux</a><a href="#spreads">Spreads</a><a href="#devises">Devises</a><a href="#matieres-premieres">Matières</a><a href="#banques-centrales">Banques centrales</a><a href="#inflation">Inflation</a><a href="#pmi">PMI</a><a href="#croissance">Croissance</a></nav><h2 class="sec" id="une">À la une</h2>{sec_vol}{parts[3]}{parts[4]}{parts[2]}<h2 class="sec" id="top-capis">Top 35 des capitalisations</h2>{sec_baro}{parts[5]}<p class="note wide">Actions uniquement, classées par capitalisation boursière en milliards de dollars. Europe et Asie classées ensemble, selon le découpage géographique MSCI (Europe développée ; Asie développée et émergente). Variations en %.</p>{sec_mkt}{sec_macro}
+{parts[0].replace("@@KPI@@", "")}<nav class="nav"><a href="#en-bref">En bref</a><a href="#une">À la une</a><a href="#essentiel-eco">L'essentiel</a><a href="#a-retenir">À retenir</a><a href="#regle-dca">Drawdowns</a><a href="#top25">Top 35</a><a href="#courbe-taux">Taux</a><a href="#spreads">Spreads</a><a href="#devises">Devises</a><a href="#matieres-premieres">Matières</a><a href="#banques-centrales">Banques centrales</a><a href="#inflation">Inflation</a><a href="#pmi">PMI</a><a href="#croissance">Croissance</a></nav><h2 class="sec" id="une">À la une</h2>{sec_vol}{parts[3]}{parts[1]}{parts[4]}{parts[2]}<h2 class="sec" id="top-capis">Top 35 des capitalisations</h2>{sec_baro}{parts[5]}<p class="note wide">Actions uniquement, classées par capitalisation boursière en milliards de dollars. Europe et Asie classées ensemble, selon le découpage géographique MSCI (Europe développée ; Asie développée et émergente). Variations en %.</p>{sec_mkt}{sec_macro}
 <footer>Page générée automatiquement. Variations en %, sauf taux (points de base). Les cours US sont intraday si la bourse américaine est ouverte au moment de la mise à jour. Information, pas un conseil en investissement.</footer></main></body></html>"""
 os.makedirs(out, exist_ok=True)
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(doc)
