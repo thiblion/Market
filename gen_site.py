@@ -7,9 +7,18 @@ import csv, html, os, sys
 from datetime import date
 
 src, out, stamp = sys.argv[1], sys.argv[2], sys.argv[3]
+KEEP = ('macro', 'bc_hist', 'bc_prev')  # données publiques conservées dans le dépôt (jamais la watchlist ni le Plan DCA)
 def load(n):
     p = os.path.join(src, n + '.csv')
-    return list(csv.DictReader(open(p, encoding='utf-8'))) if os.path.exists(p) else []
+    keep = os.path.join(out, 'data', n + '.csv')
+    if os.path.exists(p):
+        if n in KEEP:
+            os.makedirs(os.path.dirname(keep), exist_ok=True)
+            open(keep, 'w', encoding='utf-8').write(open(p, encoding='utf-8').read())
+        return list(csv.DictReader(open(p, encoding='utf-8')))
+    if n in KEEP and os.path.exists(keep):
+        return list(csv.DictReader(open(keep, encoding='utf-8')))
+    return []
 E = lambda s: html.escape(str(s or ''))
 
 def num(v):
