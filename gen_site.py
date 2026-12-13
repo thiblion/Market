@@ -30,6 +30,8 @@ def fr(x, d):
 def pct(v, d=1):
     x = num(v)
     if x is None: return '<span class="f">—</span>'
+    if abs(x) >= 100: d = 0
+    if round(x, d) == 0: x = 0.0
     cls = 'u' if x > 0 else 'd' if x < 0 else 'f'
     sg = '+' if x > 0 else '−' if x < 0 else ''
     return f'<span class="{cls}">{sg}{fr(x, d)}%</span>'
@@ -86,14 +88,12 @@ if fresh:
                              f'<span><em>{fx((s0 or 0) + (p0 or 0)) if s0 is not None and p0 is not None else "—"}</em> il y a 2 semaines</span><span><em>{fx(m0)}</em> il y a 1 mois</span><span><em>{fx(y0)}</em> au 1er janvier</span></p>')
             continue
         w = wl.get(WMAP.get(r['indice'], ''))
-        m1 = (pbch(w['cours'], w['perf_1m_pct']) if rate else w['perf_1m_pct']) if w else None
-        yt = (pbch(w['cours'], w['perf_ytd_pct']) if rate else w['perf_ytd_pct']) if w else None
-        lab = E(r['indice'])
-        if rate and w: lab = 'Taux US 10 ans <small class="lvl">' + fr(num(w['cours']), 2) + ' %</small>'
-        rows += ('<tr><td>' + lab + '</td>' + wcell(yt, rate, ' class="py"') + wcell(m1, rate, ' class="pm"') + wcell(r['sem_prec'], rate, ' class="pw"')
-                 + wcell(r['semaine'], rate, ' class="w"') + wcell(r['moy_jour'], rate, ' class="mj"') + '</tr>')
-    week = ('<div class="wkwrap"><table class="wk wk2"><thead><tr><th></th><th class="py">YTD</th><th class="pm">1 mois</th><th class="pw">Sem. passée</th><th class="w">Semaine</th><th class="mj">Moy./jour</th></tr></thead>'
-            f'<tbody>{rows}</tbody></table></div>{rate_line}<p class="bnote">Variations à la clôture, en %. « Semaine » : dernière clôture contre celle du vendredi précédent ; « Moy./jour » : moyenne des variations journalières de la semaine.</p>')
+        m1 = w['perf_1m_pct'] if w else None
+        yt = w['perf_ytd_pct'] if w else None
+        rows += ('<tr><td>' + E(r['indice']) + '</td>' + ''.join(wcell(r[f], False) for f in ['lun', 'mar', 'mer', 'jeu', 'ven'])
+                 + wcell(r['semaine'], False, ' class="w"') + wcell(m1, False, ' class="pm"') + wcell(yt, False, ' class="py"') + '</tr>')
+    week = ('<div class="wkwrap"><table class="wk wk2"><thead><tr><th></th><th>Lun</th><th>Mar</th><th>Mer</th><th>Jeu</th><th>Ven</th><th class="w">Semaine</th><th class="pm">1 mois</th><th class="py">YTD</th></tr></thead>'
+            f'<tbody>{rows}</tbody></table></div>{rate_line}<p class="bnote">Variation à la clôture de chaque séance, en %. Les cases se remplissent au fil de la semaine et repartent de zéro chaque lundi. « Semaine » : dernière clôture contre celle du vendredi précédent (Bitcoin : sur 7 jours, week-end compris).</p>')
 elif sem:
     rows = ''.join('<tr><td>' + E(r['indice']) + '</td>' + ''.join(f'<td{" class=w" if f == "semaine" else ""}>{pct(r[f])}</td>' for f in ['lun', 'mar', 'mer', 'jeu', 'ven', 'semaine']) + '</tr>' for r in sem)
     week = f'<table class="wk"><thead><tr><th></th><th>Lun</th><th>Mar</th><th>Mer</th><th>Jeu</th><th>Ven</th><th>Sem.</th></tr></thead><tbody>{rows}</tbody></table>'
@@ -102,6 +102,37 @@ for r in sorted([r for r in syn if r['type'] == 'point'], key=lambda r: int(r['o
     t = r['texte']; i = t.find(' : ')
     body = f'<b>{E(t[:i])}</b>{E(t[i+3:])}' if 0 < i < 40 else E(t)
     pts += f'<li class="n-{E(r["niveau"])}">{body}</li>'
+
+def _pc(v):
+    x = num(v)
+    return '—' if x is None else ('+' if x > 0 else '−' if x < 0 else '') + fr(abs(x), 1) + ' %'
+# Points chiffrés calculés automatiquement à partir des cours (complètent les points rédigés)
+def _p(t, f='var_jour_pct', d=1):
+    r = wl.get(t); x = num(r[f]) if r else None
+    return '—' if x is None else ('+' if x > 0 else '−' if x < 0 else '') + fr(abs(x), d) + ' %'
+def _lv(t, d=2, suf=''):
+    r = wl.get(t); x = num(r['cours']) if r else None
+    return '—' if x is None else fr(x, d) + suf
+def _bp(t, f='var_jour_pct'):
+    r = wl.get(t); v = pbch(r['cours'], r[f]) if r else None
+    return '—' if v is None else ('+' if v > 0 else '−' if v < 0 else '') + str(abs(v)) + ' pb'
+def _sp(a, b):
+    ra, rb = wl.get(a), wl.get(b)
+    return '—' if not ra or not rb else str(round((num(ra['cours']) - num(rb['cours'])) * 100)) + ' pb'
+auto_pts = []
+if wl:
+    auto_pts.append(('Actions', f"séance : S&P 500 {_p('SP:SPX')}, Nasdaq 100 {_p('NASDAQ:NDX')}, Dow Jones {_p('DJ:DJI')}, Russell 2000 {_p('TVC:RUT')} ; Euro Stoxx 50 {_p('TVC:SX5E')}, DAX {_p('XETR:DAX')}, CAC 40 {_p('EURONEXT:PX1')} ; Nikkei {_p('TVC:NI225')}, Hang Seng {_p('HSI:HSI')}, Kospi {_p('KRX:KOSPI')}."))
+    auto_pts.append(('Taux', f"US 2 ans {_lv('TVC:US02Y')} % ({_bp('TVC:US02Y')}), US 10 ans {_lv('TVC:US10Y')} % ({_bp('TVC:US10Y')}), US 30 ans {_lv('TVC:US30Y')} % ; Bund 10 ans {_lv('TVC:DE10Y')} % ({_bp('TVC:DE10Y')}), OAT 10 ans {_lv('TVC:FR10Y')} % ; écart OAT–Bund {_sp('TVC:FR10Y', 'TVC:DE10Y')}, BTP–Bund {_sp('TVC:IT10Y', 'TVC:DE10Y')} ; pente US 10 ans − 2 ans {_sp('TVC:US10Y', 'TVC:US02Y')}."))
+    auto_pts.append(('Devises et volatilité', f"EUR/USD {_lv('FX:EURUSD', 4)} ({_p('FX:EURUSD', 'var_jour_pct', 2)}), EUR/CHF {_lv('FX:EURCHF', 4)}, USD/JPY {_lv('FX:USDJPY')}, dollar index {_lv('TVC:DXY')} ; VIX {_lv('CBOE:VIX', 1)} ({_p('CBOE:VIX')}), VSTOXX {_lv('EUREX:FVS1!', 1)}, MOVE {_lv('TVC:MOVE', 1)}."))
+    auto_pts.append(('Matières premières et crypto', f"or {_lv('TVC:GOLD', 0)} $ ({_p('TVC:GOLD')}), argent {_lv('TVC:SILVER')} $, cuivre {_lv('COMEX:HG1!')} $ ({_p('COMEX:HG1!')}), Brent {_lv('ICEEUR:BRN1!')} $ ({_p('ICEEUR:BRN1!')}), gaz TTF {_lv('ICEENDEX:TFM1!', 1)} € ; Bitcoin {_lv('BITSTAMP:BTCUSD', 0)} $ ({_p('BITSTAMP:BTCUSD')} sur 24 h, {_p('BITSTAMP:BTCUSD', 'perf_1s_pct')} sur 7 jours), Ethereum {_lv('BITSTAMP:ETHUSD', 0)} $ ({_p('BITSTAMP:ETHUSD', 'perf_1s_pct')} sur 7 jours)."))
+    _all = [r for r in tz if num(r['var_jour_pct']) is not None]
+    if _all:
+        _up = sum(1 for r in _all if num(r['var_jour_pct']) > 0)
+        _b = sorted(_all, key=lambda r: num(r['var_jour_pct']), reverse=True)
+        f3 = lambda rs: ', '.join(f"{r['nom_court']} {_pc(r['var_jour_pct'])}" for r in rs)
+        auto_pts.append(('Géants de la cote', f"{_up} hausses et {len(_all) - _up} baisses parmi les 70 plus grandes capitalisations ; en tête {f3(_b[:3])} ; en queue {f3(_b[-3:][::-1])}."))
+for lab, txt in auto_pts:
+    pts += f'<li class="n-auto"><b>{E(lab)}</b>{E(txt)}</li>'
 parts.append(f'<section class="bref" id="en-bref"><h2>Le marché en bref <span class="kick">Ce qu\'il faut savoir aujourd\'hui</span></h2><div class="chips">{chips}</div>{week}@@KPI@@<ul class="pts">{pts}</ul></section>')
 
 # --- À retenir
@@ -109,9 +140,9 @@ MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sep
 def dcourt(s):
     try: d = date.fromisoformat(s); return f'{d.day} {MOIS[d.month-1]}'
     except ValueError: return ''
-fl = ''.join(f'<li class="s-{E(r["sens"])} i-{E(r["importance"])}"><details><summary><span class="sd"></span><b>{E(r["titre"])}</b><span class="sc">{E(r["categorie"])} · {dcourt(r["date"])}</span></summary><p class="meta">{E(r["detail"])}</p></details></li>'
+fl = ''.join(f'<li class="s-{E(r["sens"])} i-{E(r["importance"])}"><div class="fh"><span class="sd"></span><b>{E(r["titre"])}</b><span class="sc">{E(r["categorie"])} · {dcourt(r["date"])}</span></div><p class="meta">{E(r["detail"])}</p></li>'
              for r in sorted(faits, key=lambda r: 0 if r['importance'] == 'haute' else 1))
-parts.append(f'<section class="card wide" id="a-retenir"><h2>À retenir</h2><ul class="faits">{fl}</ul><p class="note">Touchez un titre pour le détail.</p></section>')
+parts.append(f'<section class="card wide" id="a-retenir"><h2>À retenir</h2><ul class="faits">{fl}</ul></section>')
 
 # --- Agenda
 JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']
@@ -125,26 +156,35 @@ for r in sorted([r for r in ag if r['date'] >= today], key=lambda r: r['date'] +
 parts.append(f'<section class="card wide" id="agenda"><h2>À surveiller · prochains rendez-vous</h2>{agh}<p class="note">Heure de Luxembourg ; point rouge = impact fort.</p></section>')
 
 # --- L'essentiel
-GROUPS = [('Actions', [('SP:SPX', 'S&P 500'), ('NASDAQ:NDX', 'Nasdaq 100'), ('NASDAQ:SOX', 'Semi-conducteurs (SOX)'), ('AMEX:URTH', 'MSCI World (ETF, $)'), ('AMEX:AAXJ', 'MSCI Asie hors Japon'), ('AMEX:EEM', 'MSCI Émergents'), ('TVC:SX5E', 'Euro Stoxx 50'), ('TVC:SXXP', 'Stoxx 600'), ('XETR:DAX', 'DAX'), ('EURONEXT:PX1', 'CAC 40'), ('TVC:NI225', 'Nikkei 225'), ('HSI:HSI', 'Hang Seng'), ('KRX:KOSPI', 'Kospi')]),
-          ('Crypto', [('BITSTAMP:BTCUSD', 'Bitcoin'), ('BITSTAMP:ETHUSD', 'Ethereum')]),
-          ('Taux (variations en pb)', [('TVC:US02Y', 'US 2 ans'), ('TVC:US10Y', 'US 10 ans'), ('TVC:DE10Y', 'Bund 10 ans'), ('TVC:FR10Y', 'OAT 10 ans')]),
-          ('Matières premières', [('TVC:GOLD', 'Or'), ('TVC:SILVER', 'Argent'), ('ICEEUR:BRN1!', 'Brent'), ('NYMEX:CL1!', 'WTI'), ('ICEENDEX:TFM1!', 'Gaz TTF')]),
-          ('Devises et volatilité', [('FX:EURUSD', 'EUR/USD'), ('FX:EURCHF', 'EUR/CHF'), ('TVC:DXY', 'Dollar (DXY)'), ('CBOE:VIX', 'VIX'), ('EUREX:FVS1!', 'VSTOXX')])]
-rows = ''
-for g, items in GROUPS:
-    rows += f'<tr class="g"><td colspan="6">{E(g)}</td></tr>'
-    rate = g.startswith('Taux')
-    for t, lab in items:
-        r = wl.get(t)
-        if not r: continue
-        if rate:
-            lv = fr(num(r['cours']), 2) + ' %'
-            cells = ''.join(f'<td>{bp(r["cours"], r[f])}</td>' for f in ['var_jour_pct', 'perf_1s_pct', 'perf_1m_pct', 'perf_ytd_pct'])
-        else:
-            lv = price(r['cours'])
-            cells = ''.join(f'<td>{pct(r[f])}</td>' for f in ['var_jour_pct', 'perf_1s_pct', 'perf_1m_pct', 'perf_ytd_pct'])
-        rows += f'<tr><td>{E(lab)}</td><td class="lv">{lv}</td>{cells}</tr>'
-parts.append(f'<section class="card" id="essentiel-eco"><h2>L\'essentiel en un coup d\'œil</h2><table class="t"><colgroup><col class="c1"><col class="c2"><col><col><col><col></colgroup><thead><tr><th></th><th>Niveau</th><th>Jour</th><th>Sem.</th><th>1 mois</th><th>YTD</th></tr></thead><tbody>{rows}</tbody></table></section>')
+ESS_L = [('Actions États-Unis', [('SP:SPX', 'S&P 500'), ('NASDAQ:NDX', 'Nasdaq 100'), ('DJ:DJI', 'Dow Jones'), ('TVC:RUT', 'Russell 2000'), ('NASDAQ:SOX', 'Semi-conducteurs (SOX)')]),
+         ('Actions monde (ETF, $)', [('AMEX:URTH', 'MSCI World'), ('AMEX:EEM', 'MSCI Émergents'), ('AMEX:AAXJ', 'MSCI Asie hors Japon')]),
+         ('Actions Europe', [('TVC:SX5E', 'Euro Stoxx 50'), ('TVC:SXXP', 'Stoxx 600'), ('XETR:DAX', 'DAX'), ('EURONEXT:PX1', 'CAC 40'), ('TVC:UKX', 'FTSE 100'), ('SIX:SMI', 'SMI'), ('STOXX:SX7E', 'Banques zone euro')]),
+         ('Actions Asie', [('TVC:NI225', 'Nikkei 225'), ('HSI:HSI', 'Hang Seng'), ('SSE:000001', 'Shanghai'), ('KRX:KOSPI', 'Kospi'), ('NSE:NIFTY', 'Nifty 50 (Inde)')]),
+         ('Crypto', [('BITSTAMP:BTCUSD', 'Bitcoin'), ('BITSTAMP:ETHUSD', 'Ethereum'), ('BINANCE:SOLUSDT', 'Solana')])]
+ESS_R = [('Taux (variations en pb)', [('TVC:US03MY', 'US 3 mois'), ('TVC:US02Y', 'US 2 ans'), ('TVC:US10Y', 'US 10 ans'), ('TVC:US30Y', 'US 30 ans'), ('TVC:DE02Y', 'Bund 2 ans'), ('TVC:DE10Y', 'Bund 10 ans'), ('TVC:FR10Y', 'OAT 10 ans'), ('TVC:IT10Y', 'BTP 10 ans'), ('TVC:GB10Y', 'Gilt 10 ans'), ('TVC:JP10Y', 'Japon 10 ans')]),
+         ('Devises', [('FX:EURUSD', 'EUR/USD'), ('FX:EURCHF', 'EUR/CHF'), ('FX:EURGBP', 'EUR/GBP'), ('FX:USDJPY', 'USD/JPY'), ('FX_IDC:USDCNY', 'USD/CNY'), ('TVC:DXY', 'Dollar (DXY)')]),
+         ('Volatilité', [('CBOE:VIX', 'VIX'), ('EUREX:FVS1!', 'VSTOXX'), ('TVC:MOVE', 'MOVE (taux US)')]),
+         ('Matières premières', [('TVC:GOLD', 'Or'), ('TVC:SILVER', 'Argent'), ('COMEX:HG1!', 'Cuivre'), ('ICEEUR:BRN1!', 'Brent'), ('NYMEX:CL1!', 'WTI'), ('ICEENDEX:TFM1!', 'Gaz TTF (Europe)'), ('NYMEX:NG1!', 'Gaz naturel US')])]
+def ess_table(groups):
+    rows = ''
+    for g, items in groups:
+        rows += f'<tr class="g"><td colspan="7">{E(g)}</td></tr>'
+        rate = g.startswith('Taux')
+        for t, lab in items:
+            r = wl.get(t)
+            if not r: continue
+            if rate:
+                lv = fr(num(r['cours']), 2) + ' %'
+                cells = ''.join(f'<td>{bp(r["cours"], r[f])}</td>' for f in ['var_jour_pct', 'perf_1s_pct', 'perf_1m_pct', 'perf_ytd_pct'])
+                hi = '<td><span class="f">—</span></td>'
+            else:
+                lv = fr(num(r['cours']), 4) if t.startswith('FX') and num(r['cours']) < 10 else price(r['cours'])
+                cells = ''.join(f'<td>{pct(r[f])}</td>' for f in ['var_jour_pct', 'perf_1s_pct', 'perf_1m_pct', 'perf_ytd_pct'])
+                c, h = num(r['cours']), num(r.get('plus_haut_52s'))
+                hi = f'<td>{pct(min(0, (c / h - 1) * 100))}</td>' if c and h and not g.startswith(('Devises', 'Volatilité')) else '<td><span class="f">—</span></td>'
+            rows += f'<tr><td>{E(lab)}</td><td class="lv">{lv}</td>{cells}{hi}</tr>'
+    return f'<table class="t ess"><colgroup><col class="c1"><col class="c2"><col><col><col><col><col></colgroup><thead><tr><th></th><th>Niveau</th><th>Jour</th><th>Sem.</th><th>1 mois</th><th>YTD</th><th>vs haut 1 an</th></tr></thead><tbody>{rows}</tbody></table>'
+parts.append(f'<section class="card wide" id="essentiel-eco"><h2>L\'essentiel en un coup d\'œil</h2><div class="ess2">{ess_table(ESS_L)}{ess_table(ESS_R)}</div><p class="note">Taux : niveau en %, variations en points de base. Autres lignes : variations en %. « vs haut 1 an » : écart avec le plus haut des 52 dernières semaines.</p></section>')
 
 # --- Drawdowns
 DD = [('SP:SPX', 'S&P 500'), ('NASDAQ:NDX', 'Nasdaq 100'), ('AMEX:URTH', 'MSCI World'), ('AMEX:AAXJ', 'MSCI Asie ex-Japon'), ('NASDAQ:SOX', 'Semi-conducteurs'), ('TVC:SX5E', 'Euro Stoxx 50'), ('XETR:DAX', 'DAX'), ('EURONEXT:PX1', 'CAC 40'), ('TVC:NI225', 'Nikkei 225'), ('HSI:HSI', 'Hang Seng'), ('TVC:GOLD', 'Or'), ('TVC:SILVER', 'Argent'), ('ICEEUR:BRN1!', 'Brent'), ('BITSTAMP:BTCUSD', 'Bitcoin'), ('BITSTAMP:ETHUSD', 'Ethereum'), ('NASDAQ:NVDA', 'Nvidia')]
@@ -160,7 +200,7 @@ for t, n in DD:
 dd.sort()
 worst = min([-1] + [x[0] for x in dd])
 ddh = ''.join(f'<div class="dd"><span>{E(n)}</span><span class="bar"><i style="width:{max(2, round(v / worst * 100))}%" class="{"deep" if v <= -20 else "mid" if v <= -10 else ""}"></i></span><b>{pct(v)}{s}</b><span class="f">{pct(vh) if vh is not None else "—"}</span></div>' for v, n, s, vh in dd)
-parts.append(f'<section class="card" id="regle-dca"><h2>Drawdowns</h2><div class="dds">{ddh}</div><p class="note">Premier chiffre : recul depuis le plus haut de 2026 ; en gris : depuis le plus haut historique. * = plus haut sur 52 semaines.</p></section>')
+parts.append(f'<section class="card wide" id="regle-dca"><h2>Drawdowns</h2><div class="dds">{ddh}</div><p class="note">Premier chiffre : recul depuis le plus haut de 2026 ; en gris : depuis le plus haut historique. * = plus haut sur 52 semaines.</p></section>')
 
 # --- Top 35
 def heat(v, scale):
@@ -462,9 +502,11 @@ h2.sec{font:300 22px/1.2 Georgia,"Times New Roman",serif;text-transform:none;let
 .hist{display:flex;flex-wrap:wrap;gap:4px 12px}.hc{font-size:11.5px;font-weight:500}.hc small{font-weight:400;color:var(--dim);margin-right:4px}.hc.up{color:var(--dn)}.hc.dn{color:var(--up)}
 .note{font-size:11.5px;color:var(--dim);margin:12px 0 0}footer{font-size:11.5px;color:var(--dim);border-top:1px solid var(--line);padding-top:12px}
 .bmk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:18px}.bt{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13.5px}.bt th{font-size:10.5px;color:var(--dim);text-align:right;font-weight:500;text-transform:uppercase;letter-spacing:.08em;padding:4px 3px 6px;border-bottom:1px solid var(--line2)}.bt th:first-child{text-align:left;color:var(--blue);width:38%}.bt td{padding:6px 3px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden}.bt td:first-child{text-align:left;white-space:normal}.bt .lv{color:var(--tx)}.bnote{font-size:11.5px;color:var(--dim);margin:8px 0 0}
-@media(max-width:520px){.wk2 th:first-child,.wk2 td:first-child{width:27%!important}.wk2 td{padding-left:0!important;padding-right:0!important}.wk2 th{white-space:normal;line-height:1.2;vertical-align:bottom}.wk2 td{font-size:12px!important}.wk{font-size:12px}.wk th{font-size:9.5px;letter-spacing:.02em;padding:4px 1px}.wk td{padding:6px 1px}.wk th:first-child,.wk td:first-child{width:23%;font-size:12.5px}}
+@media(max-width:520px){.wk2{min-width:600px}.wk2 th:first-child,.wk2 td:first-child{width:22%!important}.wk2 th{white-space:normal;line-height:1.2;vertical-align:bottom}.wk2 td{font-size:12px!important}.wk{font-size:12px}.wk th{font-size:9.5px;letter-spacing:.02em;padding:4px 1px}.wk td{padding:6px 1px}.wk th:first-child,.wk td:first-child{width:23%;font-size:12.5px}}
 @media(max-width:820px){.bmk{grid-template-columns:1fr;gap:16px}.bt{font-size:12.5px}}
-.bref{min-width:0}.rline{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;margin:10px 0 0;padding:9px 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}.rline b{font-weight:500;color:var(--tx);margin-right:4px}.rline em{font-style:normal;color:var(--tx);font-variant-numeric:tabular-nums}.lvl{color:var(--mut);font-size:12px;margin-left:6px;white-space:nowrap}.wkwrap{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}.wk2 th:first-child,.wk2 td:first-child{position:sticky;left:0;background:var(--card);z-index:1}.wk2{min-width:0}.wk2 th:first-child,.wk2 td:first-child{width:30%}.wk2 td.w,.wk2 th.w{border-left:1px solid var(--line2)}.wk2 td.mj span,.wk2 td.py span,.wk2 td.pm span,.wk2 td.pw span{font-weight:400}.wk2 td{font-size:13.5px}
+.bref{min-width:0}.rline{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;margin:10px 0 0;padding:9px 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}.rline b{font-weight:500;color:var(--tx);margin-right:4px}.rline em{font-style:normal;color:var(--tx);font-variant-numeric:tabular-nums}.lvl{color:var(--mut);font-size:12px;margin-left:6px;white-space:nowrap}.wkwrap{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}.wk2 th:first-child,.wk2 td:first-child{position:sticky;left:0;background:var(--card);z-index:1}.wk2{min-width:640px}.wk2 th:first-child,.wk2 td:first-child{width:19%}.wk2 td.pm,.wk2 th.pm{border-left:1px solid var(--line2)}.wk2 td.w,.wk2 th.w{border-left:1px solid var(--line2)}.wk2 td.mj span,.wk2 td.py span,.wk2 td.pm span,.wk2 td.pw span{font-weight:400}.wk2 td{font-size:13.5px}
+.ess2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}.ess col.c1{width:31%}.ess col.c2{width:15%}.dds{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}.pts li.n-auto{color:#bdbdc4}.pts li.n-auto b{color:var(--blue)}.fh{display:grid;grid-template-columns:8px 1fr;gap:2px 10px;align-items:baseline}.faits li{padding:10px 0}.faits .meta{margin:4px 0 0 18px}
+@media(max-width:900px){.ess2,.dds{grid-template-columns:1fr}}
 @media(max-width:900px){.baro{grid-template-columns:1fr 1fr}.baro>div:first-child{grid-column:1/-1}}
 @media(max-width:820px){main,.grid2{grid-template-columns:1fr}.faits{grid-template-columns:1fr}.t{font-size:12.5px}.dd{grid-template-columns:96px 1fr 56px 52px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kv{font-size:20px}}
 @media(max-width:520px){.baro{grid-template-columns:1fr}main{padding:16px 14px 32px}.nav{gap:4px 12px}}
