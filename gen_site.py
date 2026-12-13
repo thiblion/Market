@@ -266,8 +266,8 @@ vh = ''
 for t, n, d in VOL:
     r = wl.get(t)
     if not r: continue
-    vh += f'<div class="vol"><span class="vn">{E(n)}</span><span class="vd">{E(d)}</span><span class="vv">{fr(num(r["cours"]), 1)}</span><span class="vc">{pct(r["var_jour_pct"])} sur la séance</span></div>'
-sec_vol = f'<section class="card wide" id="volatilite"><h2>Volatilité</h2><div class="vols">{vh}</div><p class="note">Repères VIX et VSTOXX : sous 15, marché calme ; 15 à 25, nervosité normale ; au-dessus de 30, stress. MOVE : au-dessus de 100, marché obligataire tendu. VSTOXX relevé sur le contrat à terme le plus proche (Eurex).</p></section>'
+    vh += f'<div class="vol"><span class="vn">{E(n)}</span><span class="vv">{fr(num(r["cours"]), 1)}</span><span class="vc">{pct(r["var_jour_pct"])} sur la séance</span></div>'
+sec_vol = f'<section class="card wide" id="volatilite"><h2>Volatilité</h2><div class="vols">{vh}</div></section>'
 
 def table(head, body, cls=''):
     ths = ''.join(f'<th>{E(h)}</th>' for h in head)
