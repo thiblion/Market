@@ -150,7 +150,10 @@ if wl:
         auto_pts.append(('Géants de la cote', f"{_up} hausses et {len(_all) - _up} baisses parmi les 70 plus grandes capitalisations ; en tête {f3(_b[:3])} ; en queue {f3(_b[-3:][::-1])}."))
 for lab, txt in []:  # points chiffrés retirés : redite des tableaux
     pts += f'<li class="n-auto"><b>{E(lab)}</b>{E(txt)}</li>'
-parts.append(f'<section class="bref" id="en-bref"><h2>Le marché en bref <span class="kick">Ce qu\'il faut savoir aujourd\'hui</span></h2><div class="chips">{chips}</div>{week}@@KPI@@<ul class="pts">{pts}</ul></section>')
+# Points clés : les faits « haute » de À retenir, en une ligne chacun (mis à jour chaque soir avec À retenir)
+keys = ''.join(f'<li class="k-{E(r["sens"])}"><span class="kd2"></span>{E(r["titre"])}</li>' for r in faits if r.get('importance') == 'haute')
+keys_html = f'<ul class="keys">{keys}</ul>' if keys else ''
+parts.append(f'<section class="bref" id="en-bref"><h2>Le marché en bref <span class="kick">Ce qu\'il faut savoir aujourd\'hui</span></h2><div class="chips">{chips}</div>{keys_html}{week}@@KPI@@<ul class="pts">{pts}</ul></section>')
 
 # --- À retenir
 MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.']
@@ -553,6 +556,8 @@ h2.sec{font:300 22px/1.2 Georgia,"Times New Roman",serif;text-transform:none;let
 @media(max-width:640px){.esswrap .ess{min-width:720px;font-size:13px}.esswrap .ess1{min-width:480px}.ess td{padding:7px 4px}.esswrap .ess td:first-child,.esswrap .ess th:first-child{position:sticky;left:0;background:var(--card);z-index:1}}
 .wk4 td:empty{background:transparent}
 @media(max-width:520px){.wk4{min-width:640px!important}.wk3{min-width:500px;font-size:12.5px}.wk3 th:first-child,.wk3 td:first-child{width:18%;position:sticky;left:0;background:var(--card);z-index:1}}
+.keys{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 28px}.keys li{display:grid;grid-template-columns:8px 1fr;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line);font-size:14px;font-weight:500;color:var(--tx)}.kd2{width:7px;height:7px;border-radius:50%;background:var(--blue);transform:translateY(-1px)}.k-hausse .kd2{background:var(--up)}.k-baisse .kd2{background:var(--dn)}
+@media(max-width:820px){.keys{grid-template-columns:1fr}}
 @media(max-width:900px){.ess2,.dds{grid-template-columns:1fr}}
 @media(max-width:900px){.baro{grid-template-columns:1fr 1fr}.baro>div:first-child{grid-column:1/-1}}
 @media(max-width:820px){main,.grid2{grid-template-columns:1fr}.faits{grid-template-columns:1fr}.t{font-size:12.5px}.dd{grid-template-columns:96px 1fr 56px 52px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kv{font-size:20px}}
