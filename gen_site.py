@@ -7,7 +7,7 @@ import csv, html, os, sys
 from datetime import date
 
 src, out, stamp = sys.argv[1], sys.argv[2], sys.argv[3]
-KEEP = ('macro', 'bc_hist', 'bc_prev', 'semaine_plus', 'perf_long', 'bref_semaine', 'analyse', 'news', 'yt_essentiel', 'yt_themes', 'yt_niveaux', 'polymarket', 'futures_tendances')  # données publiques conservées dans le dépôt (jamais la watchlist ni le Plan DCA)
+KEEP = ('macro', 'bc_hist', 'bc_prev', 'semaine_plus', 'perf_long', 'bref_semaine', 'analyse', 'news', 'yt_essentiel', 'yt_themes', 'yt_niveaux', 'polymarket', 'futures_tendances', 'futures_cours')  # données publiques conservées dans le dépôt (jamais la watchlist ni le Plan DCA)
 def load(n):
     p = os.path.join(src, n + '.csv')
     keep = os.path.join(out, 'data', n + '.csv')
@@ -514,11 +514,12 @@ if YE:
 sec_news = (f'<h2 class="sec" id="news">News</h2><section class="card wide" id="news-presse"><h2>L\'essentiel de l\'actualité</h2>{nh}</section>' if NEWS else '') + \
            (f'<section class="card wide" id="news-yt"><h2>Ce que disent les chaînes YouTube suivies</h2>{yh}</section>' if yh else '')
 
+LIVE = '<section class="card wide" id="fut-live"><h2>Cours des futures en direct</h2><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-market-quotes.js" async>{"width": "100%", "height": 620, "symbolsGroups": [{"name": "Actions", "symbols": [{"name": "CME_MINI:ES1!", "displayName": "S&P 500"}, {"name": "CME_MINI:NQ1!", "displayName": "Nasdaq 100"}, {"name": "CBOT_MINI:YM1!", "displayName": "Dow Jones"}, {"name": "CME_MINI:RTY1!", "displayName": "Russell 2000"}, {"name": "EUREX:FESX1!", "displayName": "Euro Stoxx 50"}, {"name": "EUREX:FDAX1!", "displayName": "DAX"}, {"name": "EURONEXT:FCE1!", "displayName": "CAC 40"}, {"name": "OSE:NK2251!", "displayName": "Nikkei 225"}, {"name": "HKEX:HSI1!", "displayName": "Hang Seng"}]}, {"name": "Taux", "symbols": [{"name": "CBOT:ZN1!", "displayName": "T-Note 10 ans"}, {"name": "EUREX:FGBL1!", "displayName": "Bund 10 ans"}]}, {"name": "Matières premières", "symbols": [{"name": "ICEEUR:BRN1!", "displayName": "Brent"}, {"name": "NYMEX:CL1!", "displayName": "WTI"}, {"name": "COMEX:GC1!", "displayName": "Or"}]}, {"name": "Autres", "symbols": [{"name": "CME:BTC1!", "displayName": "Bitcoin (CME)"}, {"name": "CBOE:VX1!", "displayName": "VIX"}, {"name": "CME:6E1!", "displayName": "Euro / dollar"}]}], "showSymbolLogo": false, "isTransparent": true, "colorTheme": "dark", "locale": "fr", "backgroundColor": "rgba(0,0,0,0)"}</script></div></section>'
 FT = load('futures_tendances')
 sec_fut = ''
 if FT:
     trs = ''.join(f'<tr><td class="f">{E(r["theme"])}</td><td>{E(r["question"])}</td><td class="lv">{E(r["anticipation"])}</td><td class="f">{E(r["detail"])}</td><td class="f">{E(r["lecture"])}</td></tr>' for r in FT)
-    sec_fut = f'<h2 class="sec" id="futures">Futures</h2><section class="card wide" id="fut"><h2>Ce qu\'anticipent les marchés à terme</h2><div class="wkwrap"><table class="t pm ft"><colgroup><col style="width:9%"><col style="width:22%"><col style="width:14%"><col><col style="width:24%"></colgroup><thead><tr><th>Thème</th><th>Question</th><th>Anticipation</th><th>Détail des contrats</th><th>Lecture</th></tr></thead><tbody>{trs}</tbody></table></div></section>'
+    sec_fut = f'<h2 class="sec" id="futures">Futures</h2>'+LIVE+f'<section class="card wide" id="fut"><h2>Ce qu\'anticipent les marchés à terme</h2><div class="wkwrap"><table class="t pm ft"><colgroup><col style="width:9%"><col style="width:22%"><col style="width:14%"><col><col style="width:24%"></colgroup><thead><tr><th>Thème</th><th>Question</th><th>Anticipation</th><th>Détail des contrats</th><th>Lecture</th></tr></thead><tbody>{trs}</tbody></table></div></section>'
 
 PM = load('polymarket')
 sec_pm = ''
