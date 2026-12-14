@@ -1,0 +1,9 @@
+groupe,ticker,nom,cours,var_jour_pct,perf_1s_pct,perf_1m_pct
+Indices,CME_MINI:ES1!,S&P 500 (E-mini),7013.5,-0.78,-3.92,-7.96
+Indices,CME_MINI:NQ1!,Nasdaq 100 (E-mini),26083.75,-0.91,-3.12,-8.15
+Indices,EUREX:FESX1!,Euro Stoxx 50,6096,0.44,-2.74,-5.7
+Indices,EUREX:FDAX1!,DAX,25413,0.53,-2.7,-6.14
+Indices,OSE:NK2251!,Nikkei 225,58220,-1.22,-2.56,-5.09
+Taux,CBOT:ZN1!,T-Note 10 ans US,106.9688,0.22,0.99,1.59
+Taux,EUREX:FGBL1!,Bund 10 ans,124.62,0.03,1.16,2.29
+Volatilité,CBOE:VX1!,VIX,23.1642,2.26,12.18,22.89

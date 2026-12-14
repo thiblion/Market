@@ -7,7 +7,7 @@ import csv, html, os, sys
 from datetime import date
 
 src, out, stamp = sys.argv[1], sys.argv[2], sys.argv[3]
-KEEP = ('macro', 'bc_hist', 'bc_prev', 'semaine_plus', 'perf_long', 'bref_semaine', 'analyse', 'news', 'yt_essentiel', 'yt_themes', 'yt_niveaux', 'polymarket')  # données publiques conservées dans le dépôt (jamais la watchlist ni le Plan DCA)
+KEEP = ('macro', 'bc_hist', 'bc_prev', 'semaine_plus', 'perf_long', 'bref_semaine', 'analyse', 'news', 'yt_essentiel', 'yt_themes', 'yt_niveaux', 'polymarket', 'futures', 'fed_futures')  # données publiques conservées dans le dépôt (jamais la watchlist ni le Plan DCA)
 def load(n):
     p = os.path.join(src, n + '.csv')
     keep = os.path.join(out, 'data', n + '.csv')
@@ -329,6 +329,27 @@ for g, items in SPR:
         b += f'<tr><td>{E(lab)}</td><td class="lv">{nfr(round(now), 0)}</td>{cells}</tr>'
 c_spr = f'<div class="card" id="spreads"><h2>Spreads et pentes de courbe</h2>{table(["", "Écart", "Jour", "1 mois", "YTD"], b)}<p class="note">En points de base. Spreads pays : rouge quand l\'écart avec l\'Allemagne s\'élargit (plus de risque perçu), vert quand il se resserre. Pente négative = courbe inversée.</p></div>'
 
+# Futures
+FUT, ZQ = load('futures'), load('fed_futures')
+c_fut = c_zq = ''
+if FUT:
+    b, grp = '', None
+    for r in FUT:
+        if r['groupe'] != grp:
+            grp = r['groupe']; b += f'<tr class="g"><td colspan="5">{E(grp)}</td></tr>'
+        cells = ''.join(f'<td>{pct(r[f]) if grp != "Volatilité" else pct(r[f]).replace(chr(34)+"u"+chr(34), chr(34)+"f"+chr(34)).replace(chr(34)+"d"+chr(34), chr(34)+"f"+chr(34))}</td>' for f in ['var_jour_pct', 'perf_1s_pct', 'perf_1m_pct'])
+        b += f'<tr><td>{E(r["nom"])}</td><td class="lv">{price(r["cours"])}</td>{cells}</tr>'
+    c_fut = f'<div class="card" id="futures"><h2>Futures</h2>{table(["", "Cours", "Jour", "Semaine", "1 mois"], b)}</div>'
+if ZQ:
+    def sgi(x): return ('+' if x > 0 else '−' if x < 0 else '') + fr(abs(x), 0)
+    b = ''
+    eff = num(ZQ[0].get('taux_effectif'))
+    if eff is not None:
+        b += f'<tr><td>Taux effectif actuel</td><td class="lv">{fr(eff, 2)} %</td><td><span class="f">—</span></td><td><span class="f">—</span></td></tr>'
+    for r in sorted(ZQ, key=lambda r: int(r['ordre'])):
+        b += f'<tr><td>{E(r["mois"])}</td><td class="lv">{fr(num(r["taux_implicite"]), 2)} %</td><td><span class="f">{sgi(num(r["ecart_pb"]))} pb</span></td><td><span class="f">{fr(num(r["hausses"]), 1)}</span></td></tr>'
+    c_zq = f'<div class="card" id="fed-futures"><h2>La Fed vue par les futures</h2>{table(["", "Taux implicite", "Écart", "Hausses de 25 pb"], b)}</div>'
+
 # Devises et matières premières
 VOLS = {'CBOE:VIX', 'TVC:MOVE', 'CBOE:VXN', 'EUREX:FVS1!'}
 def mkt(keep):
@@ -341,7 +362,7 @@ def mkt(keep):
     return out
 c_fx = f'<div class="card" id="devises"><h2>Devises</h2>{table(["", "Cours", "Jour", "1 mois", "YTD"], mkt(lambda r: r["categorie"] == "Devises et volatilité" and r["ticker"] not in VOLS))}</div>'
 c_cmd = f'<div class="card" id="matieres-premieres"><h2>Matières premières</h2>{table(["", "Cours", "Jour", "1 mois", "YTD"], mkt(lambda r: r["categorie"] == "Matières premières"))}</div>'
-sec_mkt = f'<h2 class="sec" id="marches-cles">Taux, devises, matières premières</h2>{c_rates}{c_spr}{c_fx}{c_cmd}'
+sec_mkt = f'<h2 class="sec" id="marches-cles">Taux, devises, matières premières</h2>{c_rates}{c_spr}{c_fut}{c_zq}{c_fx}{c_cmd}'
 
 # Macro
 def fm(v, u):
@@ -604,7 +625,7 @@ h2.sec{font:300 22px/1.2 Georgia,"Times New Roman",serif;text-transform:none;let
 """
 doc = f"""<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Suivi marchés</title><style>{CSS}</style></head>
 <body><main><header><h1>Suivi marchés</h1><p class="lead">{lead}</p><p>Mis à jour le <b>{E(stamp)}</b> (heure de Luxembourg)</p></header>
-{parts[0].replace("@@KPI@@", "")}<nav class="nav"><a href="#en-bref">En bref</a><a href="#une">À la une</a><a href="#essentiel-eco">L'essentiel</a><a href="#a-retenir">À retenir</a><a href="#regle-dca">Drawdowns</a><a href="#news">News</a><a href="#polymarket">Polymarket</a><a href="#top25">Top 35</a><a href="#courbe-taux">Taux</a><a href="#spreads">Spreads</a><a href="#devises">Devises</a><a href="#matieres-premieres">Matières</a><a href="#banques-centrales">Banques centrales</a><a href="#inflation">Inflation</a><a href="#pmi">PMI</a><a href="#croissance">Croissance</a><a href="#essentiel-bis">L'essentiel bis</a></nav><h2 class="sec" id="une">À la une</h2>{sec_vol}{parts[3]}{parts[1]}{parts[4]}{parts[2]}{sec_news}{sec_pm}<h2 class="sec" id="top-capis">Top 35 des capitalisations</h2>{sec_baro}{parts[5]}<p class="note wide">Actions uniquement, classées par capitalisation boursière en milliards de dollars. Europe et Asie classées ensemble, selon le découpage géographique MSCI (Europe développée ; Asie développée et émergente). Variations en %.</p>{sec_mkt}{sec_macro}{sec_bis}
+{parts[0].replace("@@KPI@@", "")}<nav class="nav"><a href="#en-bref">En bref</a><a href="#une">À la une</a><a href="#essentiel-eco">L'essentiel</a><a href="#a-retenir">À retenir</a><a href="#regle-dca">Drawdowns</a><a href="#news">News</a><a href="#polymarket">Polymarket</a><a href="#top25">Top 35</a><a href="#courbe-taux">Taux</a><a href="#spreads">Spreads</a><a href="#futures">Futures</a><a href="#devises">Devises</a><a href="#matieres-premieres">Matières</a><a href="#banques-centrales">Banques centrales</a><a href="#inflation">Inflation</a><a href="#pmi">PMI</a><a href="#croissance">Croissance</a><a href="#essentiel-bis">L'essentiel bis</a></nav><h2 class="sec" id="une">À la une</h2>{sec_vol}{parts[3]}{parts[1]}{parts[4]}{parts[2]}{sec_news}{sec_pm}<h2 class="sec" id="top-capis">Top 35 des capitalisations</h2>{sec_baro}{parts[5]}<p class="note wide">Actions uniquement, classées par capitalisation boursière en milliards de dollars. Europe et Asie classées ensemble, selon le découpage géographique MSCI (Europe développée ; Asie développée et émergente). Variations en %.</p>{sec_mkt}{sec_macro}{sec_bis}
 <footer>Page générée automatiquement. Variations en %, sauf taux (points de base). Les cours US sont intraday si la bourse américaine est ouverte au moment de la mise à jour. Information, pas un conseil en investissement.</footer></main></body></html>"""
 os.makedirs(out, exist_ok=True)
 import re as _re

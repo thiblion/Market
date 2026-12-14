@@ -1,0 +1,7 @@
+ordre,mois,ticker,prix,taux_implicite,ecart_pb,hausses,var_jour_pb,taux_effectif
+1,Janvier 2027,CBOT:ZQF2027,95.835,4.165,2.5,0.1,0.0,4.14
+2,Février 2027,CBOT:ZQG2027,95.65,4.35,21.0,0.8,1.0,4.14
+3,Mars 2027,CBOT:ZQH2027,95.575,4.425,28.5,1.1,1.0,4.14
+4,Avril 2027,CBOT:ZQJ2027,95.485,4.515,37.5,1.5,1.0,4.14
+5,Mai 2027,CBOT:ZQK2027,95.415,4.585,44.5,1.8,0.0,4.14
+6,Juin 2027,CBOT:ZQM2027,95.365,4.635,49.5,2.0,-1.0,4.14
