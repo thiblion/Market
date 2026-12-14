@@ -493,9 +493,12 @@ NEWS = load('news')
 def _lnk(u):
     return u if str(u).startswith(('https://', 'http://')) else ''
 nh = ''
-for th in dict.fromkeys(r['theme'] for r in NEWS):
-    items = ''.join(f'<li><a href="{E(_lnk(r["url"]))}" target="_blank" rel="noopener"><b>{E(r["titre"])}</b></a><span class="ns">{E(r["source"])} · {dcourt(r["date"])}</span><p>{E(r["resume"])}</p></li>' for r in NEWS if r['theme'] == th)
-    nh += f'<div class="ng"><h3>{E(th)}</h3><ul class="nl">{items}</ul></div>'
+for r in NEWS:
+    links = [u for u in str(r.get('liens', '')).split() if _lnk(u)]
+    names = [x.strip() for x in str(r.get('sources', '')).split(';') if x.strip()]
+    src = ' '.join(f'<a href="{E(u)}" target="_blank" rel="noopener">{E(names[k] if k < len(names) else (names[-1] if names else "Source"))} ↗</a>' for k, u in enumerate(links))
+    nh += f'<li><span class="ns">{E(r["theme"])} · {dcourt(r["date"])}</span><b>{E(r["titre"])}</b><p>{E(r["texte"])}</p><span class="nsrc">{src}</span></li>'
+nh = f'<ul class="nl ngrid">{nh}</ul>'
 YE, YTH, YN = load('yt_essentiel'), load('yt_themes'), load('yt_niveaux')
 yh = ''
 if YTH:
@@ -506,7 +509,7 @@ if YN:
     yh += f'<h3>Niveaux de prix cités</h3><div class="wkwrap"><table class="t yn"><colgroup><col style="width:16%"><col style="width:20%"><col><col style="width:20%"></colgroup><tbody>{trs}</tbody></table></div>'
 if YE:
     yh += '<h3>À retenir des dernières vidéos</h3><ul class="ye">' + ''.join(f'<li>{E(r["point"])}</li>' for r in sorted(YE, key=lambda r: int(r['ordre']))) + '</ul>'
-sec_news = (f'<h2 class="sec" id="news">News</h2><section class="card wide" id="news-presse"><h2>Presse financière</h2><div class="ngrid">{nh}</div></section>' if NEWS else '') + \
+sec_news = (f'<h2 class="sec" id="news">News</h2><section class="card wide" id="news-presse"><h2>L\'essentiel de l\'actualité</h2>{nh}</section>' if NEWS else '') + \
            (f'<section class="card wide" id="news-yt"><h2>Ce que disent les chaînes YouTube suivies</h2>{yh}</section>' if yh else '')
 
 CSS = """
@@ -586,7 +589,7 @@ h2.sec{font:300 22px/1.2 Georgia,"Times New Roman",serif;text-transform:none;let
 @media(max-width:820px){.keys{grid-template-columns:1fr}}
 .pts li.n-an{border-top:1px solid var(--line);padding:10px 0;font-size:14px;line-height:1.6;color:#d4d4d9}.pts li.n-an b{color:var(--blue);font-size:11px;letter-spacing:.1em;margin-bottom:4px}.pts:has(.n-an){grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px}
 @media(max-width:820px){.pts:has(.n-an){grid-template-columns:1fr}}
-.ngrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 32px}.ng h3{color:var(--blue);margin-top:6px}.nl{list-style:none;margin:0;padding:0}.nl li{padding:9px 0;border-top:1px solid var(--line)}.nl a{color:var(--tx);text-decoration:none}.nl a:hover b{text-decoration:underline}.nl b{font-weight:500;font-size:14px}.ns{display:block;font-size:11.5px;color:var(--dim);margin-top:2px}.nl p{margin:3px 0 0;font-size:13px;color:var(--mut);line-height:1.5}.yt{width:100%;border-collapse:collapse;font-size:13.5px}.yt td{padding:9px 6px;border-top:1px solid var(--line);vertical-align:top}.yt td:first-child{width:22%}.yv{display:block;font-size:12px;color:var(--blue);margin-top:2px}.yc{color:#cfcfd4;line-height:1.55}.yn td{white-space:normal!important;font-size:13px}.yn td:nth-child(3){text-align:left;padding-left:16px;color:var(--mut)}.ye{margin:0;padding-left:18px;color:#cfcfd4;font-size:13.5px;line-height:1.6}.ye li{margin:6px 0}
+.ngrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 32px}.ng h3{color:var(--blue);margin-top:6px}.nl{list-style:none;margin:0;padding:0}.nl li{padding:9px 0;border-top:1px solid var(--line)}.nl a{color:var(--tx);text-decoration:none}.nl a:hover b{text-decoration:underline}.nl b{display:block;font-weight:500;font-size:14.5px;margin:2px 0 4px;color:var(--tx)}.ns{display:block;font-size:10.5px;color:var(--blue);text-transform:uppercase;letter-spacing:.08em}.nsrc{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:5px}.nsrc a{font-size:11.5px;color:var(--mut);text-decoration:none}.nsrc a:hover{color:var(--tx)}.nl p{margin:0;font-size:13.5px;color:#cfcfd4;line-height:1.55}.yt{width:100%;border-collapse:collapse;font-size:13.5px}.yt td{padding:9px 6px;border-top:1px solid var(--line);vertical-align:top}.yt td:first-child{width:22%}.yv{display:block;font-size:12px;color:var(--blue);margin-top:2px}.yc{color:#cfcfd4;line-height:1.55}.yn td{white-space:normal!important;font-size:13px}.yn td:nth-child(3){text-align:left;padding-left:16px;color:var(--mut)}.ye{margin:0;padding-left:18px;color:#cfcfd4;font-size:13.5px;line-height:1.6}.ye li{margin:6px 0}
 @media(max-width:820px){.ngrid{grid-template-columns:1fr}.yt td:first-child{width:34%}}
 @media(max-width:900px){.ess2,.dds{grid-template-columns:1fr}}
 @media(max-width:900px){.baro{grid-template-columns:1fr 1fr}.baro>div:first-child{grid-column:1/-1}}
