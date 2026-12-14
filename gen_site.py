@@ -96,7 +96,8 @@ if fresh and False:
             f'<tbody>{rows}</tbody></table></div>{rate_line}<p class="bnote">Variation à la clôture de chaque séance, en %. Les cases se remplissent au fil de la semaine et repartent de zéro chaque lundi. « Semaine » : dernière clôture contre celle du vendredi précédent (Bitcoin : sur 7 jours, week-end compris).</p>')
 bs = load('bref_semaine')
 _bs = next((r for r in bs if r['ticker'] == 'SP:SPX'), None); _ws2 = wl.get('SP:SPX')
-bs_ok = bool(_bs and _ws2 and num(_bs['cloture']) and abs(num(_bs['cloture']) / num(_ws2['cours']) - 1) < 0.0005)
+_ref = (num(_bs.get('ref_spx')) or num(_bs.get('cloture'))) if _bs else None
+bs_ok = bool(_bs and _ws2 and _ref and abs(_ref / num(_ws2['cours']) - 1) < 0.0005)
 if bs_ok:
     def bc(v, cls=''):
         x = num(v)
