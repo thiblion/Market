@@ -7,7 +7,7 @@ import csv, html, os, sys
 from datetime import date
 
 src, out, stamp = sys.argv[1], sys.argv[2], sys.argv[3]
-KEEP = ('macro', 'bc_hist', 'bc_prev', 'semaine_plus', 'perf_long', 'bref_semaine', 'analyse', 'news', 'yt_essentiel', 'yt_themes', 'yt_niveaux', 'polymarket', 'futures', 'fed_futures')  # données publiques conservées dans le dépôt (jamais la watchlist ni le Plan DCA)
+KEEP = ('macro', 'bc_hist', 'bc_prev', 'semaine_plus', 'perf_long', 'bref_semaine', 'analyse', 'news', 'yt_essentiel', 'yt_themes', 'yt_niveaux', 'polymarket', 'futures', 'fed_futures', 'courbes')  # données publiques conservées dans le dépôt (jamais la watchlist ni le Plan DCA)
 def load(n):
     p = os.path.join(src, n + '.csv')
     keep = os.path.join(out, 'data', n + '.csv')
@@ -330,16 +330,18 @@ for g, items in SPR:
 c_spr = f'<div class="card" id="spreads"><h2>Spreads et pentes de courbe</h2>{table(["", "Écart", "Jour", "1 mois", "YTD"], b)}<p class="note">En points de base. Spreads pays : rouge quand l\'écart avec l\'Allemagne s\'élargit (plus de risque perçu), vert quand il se resserre. Pente négative = courbe inversée.</p></div>'
 
 # Futures
-FUT, ZQ = load('futures'), load('fed_futures')
-c_fut = c_zq = ''
+FUT, ZQ, CRB = load('futures'), load('fed_futures'), load('courbes')
+c_fut = c_zq = c_crb = ''
+def neutral(h): return h.replace(chr(34)+"u"+chr(34), chr(34)+"f"+chr(34)).replace(chr(34)+"d"+chr(34), chr(34)+"f"+chr(34))
 if FUT:
     b, grp = '', None
     for r in FUT:
         if r['groupe'] != grp:
-            grp = r['groupe']; b += f'<tr class="g"><td colspan="5">{E(grp)}</td></tr>'
-        cells = ''.join(f'<td>{pct(r[f]) if grp != "Volatilité" else pct(r[f]).replace(chr(34)+"u"+chr(34), chr(34)+"f"+chr(34)).replace(chr(34)+"d"+chr(34), chr(34)+"f"+chr(34))}</td>' for f in ['var_jour_pct', 'perf_1s_pct', 'perf_1m_pct'])
-        b += f'<tr><td>{E(r["nom"])}</td><td class="lv">{price(r["cours"])}</td>{cells}</tr>'
-    c_fut = f'<div class="card" id="futures"><h2>Futures</h2>{table(["", "Cours", "Jour", "Semaine", "1 mois"], b)}</div>'
+            grp = r['groupe']; b += f'<tr class="g"><td colspan="7">{E(grp)}</td></tr>'
+        cells = ''.join(f'<td>{pct(r[f]) if grp != "Volatilité" else neutral(pct(r[f]))}</td>' for f in ['var_jour_pct', 'perf_1s_pct', 'perf_1m_pct'])
+        es = neutral(pct(r.get('ecart_spot_pct', ''), 2))
+        b += f'<tr><td>{E(r["nom"])}</td><td><span class="f">{E(r.get("echeance", ""))}</span></td><td class="lv">{price(r["cours"])}</td><td>{es}</td>{cells}</tr>'
+    c_fut = f'<div class="card wide" id="futures"><h2>Futures (contrat le plus proche)</h2><div class="wkwrap">{table(["", "Échéance", "Cours", "Écart vs indice", "Var. jour", "Var. semaine", "Var. 1 mois"], b, "fut")}</div></div>'
 if ZQ:
     def sgi(x): return ('+' if x > 0 else '−' if x < 0 else '') + fr(abs(x), 0)
     b = ''
@@ -348,7 +350,21 @@ if ZQ:
         b += f'<tr><td>Taux effectif actuel</td><td class="lv">{fr(eff, 2)} %</td><td><span class="f">—</span></td><td><span class="f">—</span></td></tr>'
     for r in sorted(ZQ, key=lambda r: int(r['ordre'])):
         b += f'<tr><td>{E(r["mois"])}</td><td class="lv">{fr(num(r["taux_implicite"]), 2)} %</td><td><span class="f">{sgi(num(r["ecart_pb"]))} pb</span></td><td><span class="f">{fr(num(r["hausses"]), 1)}</span></td></tr>'
-    c_zq = f'<div class="card" id="fed-futures"><h2>La Fed vue par les futures</h2>{table(["", "Taux implicite", "Écart", "Hausses de 25 pb"], b)}</div>'
+    c_zq = f'<div class="card wide" id="fed-futures"><h2>La Fed vue par les futures</h2>{table(["Mois du contrat", "Taux moyen anticipé", "Écart vs aujourd’hui", "Hausses de 25 pb"], b)}</div>'
+if CRB:
+    b, grp = '', None
+    for r in sorted(CRB, key=lambda r: int(r['ordre'])):
+        if r['groupe'] != grp:
+            grp = r['groupe']; b += f'<tr class="g"><td colspan="7">{E(grp)}</td></tr>'
+        rate = r['unite'] == '%'
+        def v(x):
+            n = num(x)
+            if n is None: return '<span class="f">—</span>'
+            return (fr(n, 2) + ' %') if rate else price(n)
+        p = num(r['pente'])
+        pt = '—' if p is None else (('+' if p > 0 else '−' if p < 0 else '') + fr(abs(p), 0 if r['pente_unite'] == 'pb' else 1) + (' pb' if r['pente_unite'] == 'pb' else ' %'))
+        b += f'<tr><td>{E(r["actif"])}</td><td class="lv">{v(r["proche"])}</td><td>{v(r["m3"])}</td><td>{v(r["m6"])}</td><td>{v(r["a1"])}</td><td><span class="f">{pt}</span></td><td class="lect">{E(r["structure"])}</td></tr>'
+    c_crb = f'<div class="card wide" id="courbes"><h2>Courbes à terme : prix des contrats par échéance</h2><div class="wkwrap">{table(["", "Proche", "≈ 3 mois", "≈ 6 mois", "≈ 1 an", "Pente", "Lecture"], b, "crb")}</div></div>'
 
 # Devises et matières premières
 VOLS = {'CBOE:VIX', 'TVC:MOVE', 'CBOE:VXN', 'EUREX:FVS1!'}
@@ -362,7 +378,7 @@ def mkt(keep):
     return out
 c_fx = f'<div class="card" id="devises"><h2>Devises</h2>{table(["", "Cours", "Jour", "1 mois", "YTD"], mkt(lambda r: r["categorie"] == "Devises et volatilité" and r["ticker"] not in VOLS))}</div>'
 c_cmd = f'<div class="card" id="matieres-premieres"><h2>Matières premières</h2>{table(["", "Cours", "Jour", "1 mois", "YTD"], mkt(lambda r: r["categorie"] == "Matières premières"))}</div>'
-sec_mkt = f'<h2 class="sec" id="marches-cles">Taux, devises, matières premières</h2>{c_rates}{c_spr}{c_fut}{c_zq}{c_fx}{c_cmd}'
+sec_mkt = f'<h2 class="sec" id="marches-cles">Taux, devises, matières premières</h2>{c_rates}{c_spr}{c_fut}{c_zq}{c_crb}{c_fx}{c_cmd}'
 
 # Macro
 def fm(v, u):
@@ -616,7 +632,7 @@ h2.sec{font:300 22px/1.2 Georgia,"Times New Roman",serif;text-transform:none;let
 @media(max-width:820px){.keys{grid-template-columns:1fr}}
 .pts li.n-an{border-top:1px solid var(--line);padding:10px 0;font-size:14px;line-height:1.6;color:#d4d4d9}.pts li.n-an b{color:var(--blue);font-size:11px;letter-spacing:.1em;margin-bottom:4px}.pts:has(.n-an){grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px}
 @media(max-width:820px){.pts:has(.n-an){grid-template-columns:1fr}}
-.ngrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 32px}.ng h3{color:var(--blue);margin-top:6px}.nl{list-style:none;margin:0;padding:0}.nl li{padding:9px 0;border-top:1px solid var(--line)}.nl a{color:var(--tx);text-decoration:none}.nl a:hover b{text-decoration:underline}.nl b{display:block;font-weight:500;font-size:14.5px;margin:2px 0 4px;color:var(--tx)}.ns{display:block;font-size:10.5px;color:var(--blue);text-transform:uppercase;letter-spacing:.08em}.nsrc{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:5px}.nsrc a{font-size:11.5px;color:var(--mut);text-decoration:none}.nsrc a:hover{color:var(--tx)}.nl p{margin:0;font-size:13.5px;color:#cfcfd4;line-height:1.55}.yt{width:100%;border-collapse:collapse;font-size:13.5px}.yt td{padding:9px 6px;border-top:1px solid var(--line);vertical-align:top}.yt td:first-child{width:22%}.yv{display:block;font-size:12px;color:var(--blue);margin-top:2px}.yc{color:#cfcfd4;line-height:1.55}.yn td{white-space:normal!important;font-size:13px}.yn td:nth-child(3){text-align:left;padding-left:16px;color:var(--mut)}.ye{margin:0;padding-left:18px;color:#cfcfd4;font-size:13.5px;line-height:1.6}.ye li{margin:6px 0}.pm td{white-space:normal!important;font-size:13px;vertical-align:top}.pm td:nth-child(2),.pm td:nth-child(4),.pm th:nth-child(2),.pm th:nth-child(4){text-align:left;padding-left:12px}.pm td:nth-child(2) a{color:var(--tx);text-decoration:none}.pm td:nth-child(2) a:hover{text-decoration:underline}.pm td:nth-child(3){font-weight:500;color:var(--tx)}.pm td:nth-child(4){color:var(--mut)}@media(max-width:720px){.pm{min-width:640px}}
+.ngrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 32px}.ng h3{color:var(--blue);margin-top:6px}.nl{list-style:none;margin:0;padding:0}.nl li{padding:9px 0;border-top:1px solid var(--line)}.nl a{color:var(--tx);text-decoration:none}.nl a:hover b{text-decoration:underline}.nl b{display:block;font-weight:500;font-size:14.5px;margin:2px 0 4px;color:var(--tx)}.ns{display:block;font-size:10.5px;color:var(--blue);text-transform:uppercase;letter-spacing:.08em}.nsrc{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:5px}.nsrc a{font-size:11.5px;color:var(--mut);text-decoration:none}.nsrc a:hover{color:var(--tx)}.nl p{margin:0;font-size:13.5px;color:#cfcfd4;line-height:1.55}.yt{width:100%;border-collapse:collapse;font-size:13.5px}.yt td{padding:9px 6px;border-top:1px solid var(--line);vertical-align:top}.yt td:first-child{width:22%}.yv{display:block;font-size:12px;color:var(--blue);margin-top:2px}.yc{color:#cfcfd4;line-height:1.55}.yn td{white-space:normal!important;font-size:13px}.yn td:nth-child(3){text-align:left;padding-left:16px;color:var(--mut)}.ye{margin:0;padding-left:18px;color:#cfcfd4;font-size:13.5px;line-height:1.6}.ye li{margin:6px 0}.pm td{white-space:normal!important;font-size:13px;vertical-align:top}.pm td:nth-child(2),.pm td:nth-child(4),.pm th:nth-child(2),.pm th:nth-child(4){text-align:left;padding-left:12px}.pm td:nth-child(2) a{color:var(--tx);text-decoration:none}.pm td:nth-child(2) a:hover{text-decoration:underline}.pm td:nth-child(3){font-weight:500;color:var(--tx)}.pm td:nth-child(4){color:var(--mut)}@media(max-width:720px){.pm{min-width:640px}}.crb td.lect{text-align:left;white-space:normal;color:var(--mut);font-size:12.5px;padding-left:14px}.crb th:last-child{text-align:left;padding-left:14px}.crb col:last-child{width:28%}.fut td:nth-child(2){color:var(--mut)}@media(max-width:720px){.crb{min-width:720px}.fut{min-width:600px}}
 @media(max-width:820px){.ngrid{grid-template-columns:1fr}.yt td:first-child{width:34%}}
 @media(max-width:900px){.ess2,.dds{grid-template-columns:1fr}}
 @media(max-width:900px){.baro{grid-template-columns:1fr 1fr}.baro>div:first-child{grid-column:1/-1}}
