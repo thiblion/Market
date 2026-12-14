@@ -7,7 +7,7 @@ import csv, html, os, sys
 from datetime import date
 
 src, out, stamp = sys.argv[1], sys.argv[2], sys.argv[3]
-KEEP = ('macro', 'bc_hist', 'bc_prev', 'semaine_plus', 'perf_long', 'bref_semaine', 'analyse', 'news', 'yt_essentiel', 'yt_themes', 'yt_niveaux', 'polymarket', 'futures', 'fed_futures', 'courbes')  # données publiques conservées dans le dépôt (jamais la watchlist ni le Plan DCA)
+KEEP = ('macro', 'bc_hist', 'bc_prev', 'semaine_plus', 'perf_long', 'bref_semaine', 'analyse', 'news', 'yt_essentiel', 'yt_themes', 'yt_niveaux', 'polymarket', 'futures_tendances')  # données publiques conservées dans le dépôt (jamais la watchlist ni le Plan DCA)
 def load(n):
     p = os.path.join(src, n + '.csv')
     keep = os.path.join(out, 'data', n + '.csv')
@@ -329,42 +329,7 @@ for g, items in SPR:
         b += f'<tr><td>{E(lab)}</td><td class="lv">{nfr(round(now), 0)}</td>{cells}</tr>'
 c_spr = f'<div class="card" id="spreads"><h2>Spreads et pentes de courbe</h2>{table(["", "Écart", "Jour", "1 mois", "YTD"], b)}<p class="note">En points de base. Spreads pays : rouge quand l\'écart avec l\'Allemagne s\'élargit (plus de risque perçu), vert quand il se resserre. Pente négative = courbe inversée.</p></div>'
 
-# Futures
-FUT, ZQ, CRB = load('futures'), load('fed_futures'), load('courbes')
-c_fut = c_zq = c_crb = ''
-def neutral(h): return h.replace(chr(34)+"u"+chr(34), chr(34)+"f"+chr(34)).replace(chr(34)+"d"+chr(34), chr(34)+"f"+chr(34))
-if FUT:
-    b, grp = '', None
-    for r in FUT:
-        if r['groupe'] != grp:
-            grp = r['groupe']; b += f'<tr class="g"><td colspan="7">{E(grp)}</td></tr>'
-        cells = ''.join(f'<td>{pct(r[f]) if grp != "Volatilité" else neutral(pct(r[f]))}</td>' for f in ['var_jour_pct', 'perf_1s_pct', 'perf_1m_pct'])
-        es = neutral(pct(r.get('ecart_spot_pct', ''), 2))
-        b += f'<tr><td>{E(r["nom"])}</td><td><span class="f">{E(r.get("echeance", ""))}</span></td><td class="lv">{price(r["cours"])}</td><td>{es}</td>{cells}</tr>'
-    c_fut = f'<div class="card wide" id="futures"><h2>Futures (contrat le plus proche)</h2><div class="wkwrap">{table(["", "Échéance", "Cours", "Écart vs indice", "Var. jour", "Var. semaine", "Var. 1 mois"], b, "fut")}</div></div>'
-if ZQ:
-    def sgi(x): return ('+' if x > 0 else '−' if x < 0 else '') + fr(abs(x), 0)
-    b = ''
-    eff = num(ZQ[0].get('taux_effectif'))
-    if eff is not None:
-        b += f'<tr><td>Taux effectif actuel</td><td class="lv">{fr(eff, 2)} %</td><td><span class="f">—</span></td><td><span class="f">—</span></td></tr>'
-    for r in sorted(ZQ, key=lambda r: int(r['ordre'])):
-        b += f'<tr><td>{E(r["mois"])}</td><td class="lv">{fr(num(r["taux_implicite"]), 2)} %</td><td><span class="f">{sgi(num(r["ecart_pb"]))} pb</span></td><td><span class="f">{fr(num(r["hausses"]), 1)}</span></td></tr>'
-    c_zq = f'<div class="card wide" id="fed-futures"><h2>La Fed vue par les futures</h2>{table(["Mois du contrat", "Taux moyen anticipé", "Écart vs aujourd’hui", "Hausses de 25 pb"], b)}</div>'
-if CRB:
-    b, grp = '', None
-    for r in sorted(CRB, key=lambda r: int(r['ordre'])):
-        if r['groupe'] != grp:
-            grp = r['groupe']; b += f'<tr class="g"><td colspan="7">{E(grp)}</td></tr>'
-        rate = r['unite'] == '%'
-        def v(x):
-            n = num(x)
-            if n is None: return '<span class="f">—</span>'
-            return (fr(n, 2) + ' %') if rate else price(n)
-        p = num(r['pente'])
-        pt = '—' if p is None else (('+' if p > 0 else '−' if p < 0 else '') + fr(abs(p), 0 if r['pente_unite'] == 'pb' else 1) + (' pb' if r['pente_unite'] == 'pb' else ' %'))
-        b += f'<tr><td>{E(r["actif"])}</td><td class="lv">{v(r["proche"])}</td><td>{v(r["m3"])}</td><td>{v(r["m6"])}</td><td>{v(r["a1"])}</td><td><span class="f">{pt}</span></td><td class="lect">{E(r["structure"])}</td></tr>'
-    c_crb = f'<div class="card wide" id="courbes"><h2>Courbes à terme : prix des contrats par échéance</h2><div class="wkwrap">{table(["", "Proche", "≈ 3 mois", "≈ 6 mois", "≈ 1 an", "Pente", "Lecture"], b, "crb")}</div></div>'
+# Futures : voir sec_fut (avant Polymarket)
 
 # Devises et matières premières
 VOLS = {'CBOE:VIX', 'TVC:MOVE', 'CBOE:VXN', 'EUREX:FVS1!'}
@@ -378,7 +343,7 @@ def mkt(keep):
     return out
 c_fx = f'<div class="card" id="devises"><h2>Devises</h2>{table(["", "Cours", "Jour", "1 mois", "YTD"], mkt(lambda r: r["categorie"] == "Devises et volatilité" and r["ticker"] not in VOLS))}</div>'
 c_cmd = f'<div class="card" id="matieres-premieres"><h2>Matières premières</h2>{table(["", "Cours", "Jour", "1 mois", "YTD"], mkt(lambda r: r["categorie"] == "Matières premières"))}</div>'
-sec_mkt = f'<h2 class="sec" id="marches-cles">Taux, devises, matières premières</h2>{c_rates}{c_spr}{c_fut}{c_zq}{c_crb}{c_fx}{c_cmd}'
+sec_mkt = f'<h2 class="sec" id="marches-cles">Taux, devises, matières premières</h2>{c_rates}{c_spr}{c_fx}{c_cmd}'
 
 # Macro
 def fm(v, u):
@@ -549,6 +514,12 @@ if YE:
 sec_news = (f'<h2 class="sec" id="news">News</h2><section class="card wide" id="news-presse"><h2>L\'essentiel de l\'actualité</h2>{nh}</section>' if NEWS else '') + \
            (f'<section class="card wide" id="news-yt"><h2>Ce que disent les chaînes YouTube suivies</h2>{yh}</section>' if yh else '')
 
+FT = load('futures_tendances')
+sec_fut = ''
+if FT:
+    trs = ''.join(f'<tr><td class="f">{E(r["theme"])}</td><td>{E(r["question"])}</td><td class="lv">{E(r["anticipation"])}</td><td class="f">{E(r["detail"])}</td><td class="f">{E(r["lecture"])}</td></tr>' for r in FT)
+    sec_fut = f'<h2 class="sec" id="futures">Futures</h2><section class="card wide" id="fut"><h2>Ce qu\'anticipent les marchés à terme</h2><div class="wkwrap"><table class="t pm ft"><colgroup><col style="width:9%"><col style="width:22%"><col style="width:14%"><col><col style="width:24%"></colgroup><thead><tr><th>Thème</th><th>Question</th><th>Anticipation</th><th>Détail des contrats</th><th>Lecture</th></tr></thead><tbody>{trs}</tbody></table></div></section>'
+
 PM = load('polymarket')
 sec_pm = ''
 if PM:
@@ -632,7 +603,7 @@ h2.sec{font:300 22px/1.2 Georgia,"Times New Roman",serif;text-transform:none;let
 @media(max-width:820px){.keys{grid-template-columns:1fr}}
 .pts li.n-an{border-top:1px solid var(--line);padding:10px 0;font-size:14px;line-height:1.6;color:#d4d4d9}.pts li.n-an b{color:var(--blue);font-size:11px;letter-spacing:.1em;margin-bottom:4px}.pts:has(.n-an){grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px}
 @media(max-width:820px){.pts:has(.n-an){grid-template-columns:1fr}}
-.ngrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 32px}.ng h3{color:var(--blue);margin-top:6px}.nl{list-style:none;margin:0;padding:0}.nl li{padding:9px 0;border-top:1px solid var(--line)}.nl a{color:var(--tx);text-decoration:none}.nl a:hover b{text-decoration:underline}.nl b{display:block;font-weight:500;font-size:14.5px;margin:2px 0 4px;color:var(--tx)}.ns{display:block;font-size:10.5px;color:var(--blue);text-transform:uppercase;letter-spacing:.08em}.nsrc{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:5px}.nsrc a{font-size:11.5px;color:var(--mut);text-decoration:none}.nsrc a:hover{color:var(--tx)}.nl p{margin:0;font-size:13.5px;color:#cfcfd4;line-height:1.55}.yt{width:100%;border-collapse:collapse;font-size:13.5px}.yt td{padding:9px 6px;border-top:1px solid var(--line);vertical-align:top}.yt td:first-child{width:22%}.yv{display:block;font-size:12px;color:var(--blue);margin-top:2px}.yc{color:#cfcfd4;line-height:1.55}.yn td{white-space:normal!important;font-size:13px}.yn td:nth-child(3){text-align:left;padding-left:16px;color:var(--mut)}.ye{margin:0;padding-left:18px;color:#cfcfd4;font-size:13.5px;line-height:1.6}.ye li{margin:6px 0}.pm td{white-space:normal!important;font-size:13px;vertical-align:top}.pm td:nth-child(2),.pm td:nth-child(4),.pm th:nth-child(2),.pm th:nth-child(4){text-align:left;padding-left:12px}.pm td:nth-child(2) a{color:var(--tx);text-decoration:none}.pm td:nth-child(2) a:hover{text-decoration:underline}.pm td:nth-child(3){font-weight:500;color:var(--tx)}.pm td:nth-child(4){color:var(--mut)}@media(max-width:720px){.pm{min-width:640px}}.crb td.lect{text-align:left;white-space:normal;color:var(--mut);font-size:12.5px;padding-left:14px}.crb th:last-child{text-align:left;padding-left:14px}.crb col:last-child{width:28%}.fut td:nth-child(2){color:var(--mut)}@media(max-width:720px){.crb{min-width:720px}.fut{min-width:600px}}
+.ngrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 32px}.ng h3{color:var(--blue);margin-top:6px}.nl{list-style:none;margin:0;padding:0}.nl li{padding:9px 0;border-top:1px solid var(--line)}.nl a{color:var(--tx);text-decoration:none}.nl a:hover b{text-decoration:underline}.nl b{display:block;font-weight:500;font-size:14.5px;margin:2px 0 4px;color:var(--tx)}.ns{display:block;font-size:10.5px;color:var(--blue);text-transform:uppercase;letter-spacing:.08em}.nsrc{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:5px}.nsrc a{font-size:11.5px;color:var(--mut);text-decoration:none}.nsrc a:hover{color:var(--tx)}.nl p{margin:0;font-size:13.5px;color:#cfcfd4;line-height:1.55}.yt{width:100%;border-collapse:collapse;font-size:13.5px}.yt td{padding:9px 6px;border-top:1px solid var(--line);vertical-align:top}.yt td:first-child{width:22%}.yv{display:block;font-size:12px;color:var(--blue);margin-top:2px}.yc{color:#cfcfd4;line-height:1.55}.yn td{white-space:normal!important;font-size:13px}.yn td:nth-child(3){text-align:left;padding-left:16px;color:var(--mut)}.ye{margin:0;padding-left:18px;color:#cfcfd4;font-size:13.5px;line-height:1.6}.ye li{margin:6px 0}.pm td{white-space:normal!important;font-size:13px;vertical-align:top}.pm td:nth-child(2),.pm td:nth-child(4),.pm th:nth-child(2),.pm th:nth-child(4){text-align:left;padding-left:12px}.pm td:nth-child(2) a{color:var(--tx);text-decoration:none}.pm td:nth-child(2) a:hover{text-decoration:underline}.pm td:nth-child(3){font-weight:500;color:var(--tx)}.pm td:nth-child(4){color:var(--mut)}.ft td:nth-child(5),.ft th:nth-child(5){text-align:left;padding-left:12px;color:var(--mut)}.ft td:nth-child(3){white-space:nowrap!important}@media(max-width:720px){.pm{min-width:640px}}@media(max-width:720px){.ft{min-width:760px}}
 @media(max-width:820px){.ngrid{grid-template-columns:1fr}.yt td:first-child{width:34%}}
 @media(max-width:900px){.ess2,.dds{grid-template-columns:1fr}}
 @media(max-width:900px){.baro{grid-template-columns:1fr 1fr}.baro>div:first-child{grid-column:1/-1}}
@@ -641,7 +612,7 @@ h2.sec{font:300 22px/1.2 Georgia,"Times New Roman",serif;text-transform:none;let
 """
 doc = f"""<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Suivi marchés</title><style>{CSS}</style></head>
 <body><main><header><h1>Suivi marchés</h1><p class="lead">{lead}</p><p>Mis à jour le <b>{E(stamp)}</b> (heure de Luxembourg)</p></header>
-{parts[0].replace("@@KPI@@", "")}<nav class="nav"><a href="#en-bref">En bref</a><a href="#une">À la une</a><a href="#essentiel-eco">L'essentiel</a><a href="#a-retenir">À retenir</a><a href="#regle-dca">Drawdowns</a><a href="#news">News</a><a href="#polymarket">Polymarket</a><a href="#top25">Top 35</a><a href="#courbe-taux">Taux</a><a href="#spreads">Spreads</a><a href="#futures">Futures</a><a href="#devises">Devises</a><a href="#matieres-premieres">Matières</a><a href="#banques-centrales">Banques centrales</a><a href="#inflation">Inflation</a><a href="#pmi">PMI</a><a href="#croissance">Croissance</a><a href="#essentiel-bis">L'essentiel bis</a></nav><h2 class="sec" id="une">À la une</h2>{sec_vol}{parts[3]}{parts[1]}{parts[4]}{parts[2]}{sec_news}{sec_pm}<h2 class="sec" id="top-capis">Top 35 des capitalisations</h2>{sec_baro}{parts[5]}<p class="note wide">Actions uniquement, classées par capitalisation boursière en milliards de dollars. Europe et Asie classées ensemble, selon le découpage géographique MSCI (Europe développée ; Asie développée et émergente). Variations en %.</p>{sec_mkt}{sec_macro}{sec_bis}
+{parts[0].replace("@@KPI@@", "")}<nav class="nav"><a href="#en-bref">En bref</a><a href="#une">À la une</a><a href="#essentiel-eco">L'essentiel</a><a href="#a-retenir">À retenir</a><a href="#regle-dca">Drawdowns</a><a href="#news">News</a><a href="#futures">Futures</a><a href="#polymarket">Polymarket</a><a href="#top25">Top 35</a><a href="#courbe-taux">Taux</a><a href="#spreads">Spreads</a><a href="#devises">Devises</a><a href="#matieres-premieres">Matières</a><a href="#banques-centrales">Banques centrales</a><a href="#inflation">Inflation</a><a href="#pmi">PMI</a><a href="#croissance">Croissance</a><a href="#essentiel-bis">L'essentiel bis</a></nav><h2 class="sec" id="une">À la une</h2>{sec_vol}{parts[3]}{parts[1]}{parts[4]}{parts[2]}{sec_news}{sec_fut}{sec_pm}<h2 class="sec" id="top-capis">Top 35 des capitalisations</h2>{sec_baro}{parts[5]}<p class="note wide">Actions uniquement, classées par capitalisation boursière en milliards de dollars. Europe et Asie classées ensemble, selon le découpage géographique MSCI (Europe développée ; Asie développée et émergente). Variations en %.</p>{sec_mkt}{sec_macro}{sec_bis}
 <footer>Page générée automatiquement. Variations en %, sauf taux (points de base). Les cours US sont intraday si la bourse américaine est ouverte au moment de la mise à jour. Information, pas un conseil en investissement.</footer></main></body></html>"""
 os.makedirs(out, exist_ok=True)
 import re as _re

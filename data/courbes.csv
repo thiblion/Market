@@ -1,9 +1,0 @@
-ordre,groupe,actif,unite,proche,m3,m6,a1,pente,pente_unite,structure,tickers
-1,Volatilité,VIX,pts,23.1642,23.0799,23.0538,,-0.5,%,"Plate, sous le VIX comptant (24,6)",CBOE:VXF2027 CBOE:VXH2027 CBOE:VXM2027
-2,Énergie,Pétrole Brent,$/baril,84.78,82.0,78.87,74.04,-12.7,%,Déport : offre tendue aujourd'hui,ICEEUR:BRNG2027 ICEEUR:BRNJ2027 ICEEUR:BRNN2027 ICEEUR:BRNF2028
-3,Énergie,Pétrole WTI,$/baril,77.43,75.39,73.27,69.63,-10.1,%,Déport : offre tendue aujourd'hui,NYMEX:CLF2027 NYMEX:CLJ2027 NYMEX:CLN2027 NYMEX:CLZ2027
-4,Énergie,Gaz européen TTF,€/MWh,71.22,69.38,57.405,54.62,-23.3,%,Fort déport : tension hivernale,ICEENDEX:TFMF2027 ICEENDEX:TFMH2027 ICEENDEX:TFMN2027 ICEENDEX:TFMZ2027
-5,Métaux,Or,$/once,3685.8,3713.5,3746.0,3842.8,4.3,%,"Report = coût de portage, pas un signal",COMEX:GCG2027 COMEX:GCJ2027 COMEX:GCM2027 COMEX:GCZ2027
-6,Métaux,Cuivre,$/livre,5.2485,5.294,5.411,5.6095,6.9,%,Report modéré,COMEX:HGF2027 COMEX:HGH2027 COMEX:HGN2027 COMEX:HGZ2027
-7,Taux 3 mois anticipés,Euribor 3 mois,%,2.903,3.085,3.165,3.105,20.2,pb,Hausses BCE jusqu'à mi-2027,ICEEUR:IZ2026 ICEEUR:IH2027 ICEEUR:IM2027 ICEEUR:IZ2027
-8,Taux 3 mois anticipés,SOFR 3 mois (dollar),%,4.315,4.595,4.705,4.58,26.5,pb,"Hausses Fed jusqu'à mi-2027, puis repli",CME:SR3Z2026 CME:SR3H2027 CME:SR3M2027 CME:SR3Z2027
