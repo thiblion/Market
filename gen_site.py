@@ -7,7 +7,7 @@ import csv, html, os, sys
 from datetime import date
 
 src, out, stamp = sys.argv[1], sys.argv[2], sys.argv[3]
-KEEP = ('macro', 'bc_hist', 'bc_prev', 'semaine_plus', 'perf_long', 'bref_semaine', 'analyse')  # données publiques conservées dans le dépôt (jamais la watchlist ni le Plan DCA)
+KEEP = ('macro', 'bc_hist', 'bc_prev', 'semaine_plus', 'perf_long', 'bref_semaine', 'analyse', 'news', 'yt_essentiel', 'yt_themes', 'yt_niveaux')  # données publiques conservées dans le dépôt (jamais la watchlist ni le Plan DCA)
 def load(n):
     p = os.path.join(src, n + '.csv')
     keep = os.path.join(out, 'data', n + '.csv')
@@ -488,6 +488,27 @@ def bref_tab(title, items):
     return f'<table class="bt"><thead><tr><th>{E(title)}</th><th>Niveau</th><th>Jour</th><th>Sem.</th><th>YTD</th></tr></thead><tbody>{b}</tbody></table>'
 sec_bref_mkt = f'<div class="bmk">{bref_tab(*BREF_L)}{bref_tab(*BREF_R)}</div><p class="bnote">Taux : niveau en %, variations en points de base. Autres lignes : variations en %. Détail complet plus bas, dans « L\'essentiel en un coup d\'œil ».</p>'
 
+# ================= News (Zonebourse, ING Think, Les Echos, L'Echo) et chaînes YouTube suivies =================
+NEWS = load('news')
+def _lnk(u):
+    return u if str(u).startswith(('https://', 'http://')) else ''
+nh = ''
+for th in dict.fromkeys(r['theme'] for r in NEWS):
+    items = ''.join(f'<li><a href="{E(_lnk(r["url"]))}" target="_blank" rel="noopener"><b>{E(r["titre"])}</b></a><span class="ns">{E(r["source"])} · {dcourt(r["date"])}</span><p>{E(r["resume"])}</p></li>' for r in NEWS if r['theme'] == th)
+    nh += f'<div class="ng"><h3>{E(th)}</h3><ul class="nl">{items}</ul></div>'
+YE, YTH, YN = load('yt_essentiel'), load('yt_themes'), load('yt_niveaux')
+yh = ''
+if YTH:
+    trs = ''.join(f'<tr><td><b>{E(r["theme"])}</b><span class="yv">{E(r["verdict"])}</span></td><td class="yc">{E(r["consensus"])}</td></tr>' for r in YTH)
+    yh += f'<h3>Le consensus des chaînes, thème par thème</h3><table class="yt"><tbody>{trs}</tbody></table>'
+if YN:
+    trs = ''.join(f'<tr><td>{E(r["actif"])}</td><td class="lv">{E(r["niveau"])}</td><td>{E(r["lecture"])}</td><td class="f">{E(r["chaines"])}</td></tr>' for r in YN)
+    yh += f'<h3>Niveaux de prix cités</h3><div class="wkwrap"><table class="t yn"><colgroup><col style="width:16%"><col style="width:20%"><col><col style="width:20%"></colgroup><tbody>{trs}</tbody></table></div>'
+if YE:
+    yh += '<h3>À retenir des dernières vidéos</h3><ul class="ye">' + ''.join(f'<li>{E(r["point"])}</li>' for r in sorted(YE, key=lambda r: int(r['ordre']))) + '</ul>'
+sec_news = (f'<h2 class="sec" id="news">News</h2><section class="card wide" id="news-presse"><h2>Presse financière</h2><div class="ngrid">{nh}</div></section>' if NEWS else '') + \
+           (f'<section class="card wide" id="news-yt"><h2>Ce que disent les chaînes YouTube suivies</h2>{yh}</section>' if yh else '')
+
 CSS = """
 :root{--bg:#0b0b0c;--card:#121214;--card2:#18181b;--line:#26262a;--line2:#323238;--tx:#ececee;--mut:#9a9aa2;--dim:#66666e;--up:#4cc26a;--dn:#ef5b52;--blue:#5b9dff}
 *{box-sizing:border-box}html{background:var(--bg)}body{margin:0;font:14.5px/1.55 -apple-system,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased}
@@ -565,6 +586,8 @@ h2.sec{font:300 22px/1.2 Georgia,"Times New Roman",serif;text-transform:none;let
 @media(max-width:820px){.keys{grid-template-columns:1fr}}
 .pts li.n-an{border-top:1px solid var(--line);padding:10px 0;font-size:14px;line-height:1.6;color:#d4d4d9}.pts li.n-an b{color:var(--blue);font-size:11px;letter-spacing:.1em;margin-bottom:4px}.pts:has(.n-an){grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px}
 @media(max-width:820px){.pts:has(.n-an){grid-template-columns:1fr}}
+.ngrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 32px}.ng h3{color:var(--blue);margin-top:6px}.nl{list-style:none;margin:0;padding:0}.nl li{padding:9px 0;border-top:1px solid var(--line)}.nl a{color:var(--tx);text-decoration:none}.nl a:hover b{text-decoration:underline}.nl b{font-weight:500;font-size:14px}.ns{display:block;font-size:11.5px;color:var(--dim);margin-top:2px}.nl p{margin:3px 0 0;font-size:13px;color:var(--mut);line-height:1.5}.yt{width:100%;border-collapse:collapse;font-size:13.5px}.yt td{padding:9px 6px;border-top:1px solid var(--line);vertical-align:top}.yt td:first-child{width:22%}.yv{display:block;font-size:12px;color:var(--blue);margin-top:2px}.yc{color:#cfcfd4;line-height:1.55}.yn td{white-space:normal!important;font-size:13px}.yn td:nth-child(3){text-align:left;padding-left:16px;color:var(--mut)}.ye{margin:0;padding-left:18px;color:#cfcfd4;font-size:13.5px;line-height:1.6}.ye li{margin:6px 0}
+@media(max-width:820px){.ngrid{grid-template-columns:1fr}.yt td:first-child{width:34%}}
 @media(max-width:900px){.ess2,.dds{grid-template-columns:1fr}}
 @media(max-width:900px){.baro{grid-template-columns:1fr 1fr}.baro>div:first-child{grid-column:1/-1}}
 @media(max-width:820px){main,.grid2{grid-template-columns:1fr}.faits{grid-template-columns:1fr}.t{font-size:12.5px}.dd{grid-template-columns:96px 1fr 56px 52px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kv{font-size:20px}}
@@ -572,7 +595,7 @@ h2.sec{font:300 22px/1.2 Georgia,"Times New Roman",serif;text-transform:none;let
 """
 doc = f"""<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Suivi marchés</title><style>{CSS}</style></head>
 <body><main><header><h1>Suivi marchés</h1><p class="lead">{lead}</p><p>Mis à jour le <b>{E(stamp)}</b> (heure de Luxembourg)</p></header>
-{parts[0].replace("@@KPI@@", "")}<nav class="nav"><a href="#en-bref">En bref</a><a href="#une">À la une</a><a href="#essentiel-eco">L'essentiel</a><a href="#a-retenir">À retenir</a><a href="#regle-dca">Drawdowns</a><a href="#top25">Top 35</a><a href="#courbe-taux">Taux</a><a href="#spreads">Spreads</a><a href="#devises">Devises</a><a href="#matieres-premieres">Matières</a><a href="#banques-centrales">Banques centrales</a><a href="#inflation">Inflation</a><a href="#pmi">PMI</a><a href="#croissance">Croissance</a><a href="#essentiel-bis">L'essentiel bis</a></nav><h2 class="sec" id="une">À la une</h2>{sec_vol}{parts[3]}{parts[1]}{parts[4]}{parts[2]}<h2 class="sec" id="top-capis">Top 35 des capitalisations</h2>{sec_baro}{parts[5]}<p class="note wide">Actions uniquement, classées par capitalisation boursière en milliards de dollars. Europe et Asie classées ensemble, selon le découpage géographique MSCI (Europe développée ; Asie développée et émergente). Variations en %.</p>{sec_mkt}{sec_macro}{sec_bis}
+{parts[0].replace("@@KPI@@", "")}<nav class="nav"><a href="#en-bref">En bref</a><a href="#une">À la une</a><a href="#essentiel-eco">L'essentiel</a><a href="#a-retenir">À retenir</a><a href="#regle-dca">Drawdowns</a><a href="#news">News</a><a href="#top25">Top 35</a><a href="#courbe-taux">Taux</a><a href="#spreads">Spreads</a><a href="#devises">Devises</a><a href="#matieres-premieres">Matières</a><a href="#banques-centrales">Banques centrales</a><a href="#inflation">Inflation</a><a href="#pmi">PMI</a><a href="#croissance">Croissance</a><a href="#essentiel-bis">L'essentiel bis</a></nav><h2 class="sec" id="une">À la une</h2>{sec_vol}{parts[3]}{parts[1]}{parts[4]}{parts[2]}{sec_news}<h2 class="sec" id="top-capis">Top 35 des capitalisations</h2>{sec_baro}{parts[5]}<p class="note wide">Actions uniquement, classées par capitalisation boursière en milliards de dollars. Europe et Asie classées ensemble, selon le découpage géographique MSCI (Europe développée ; Asie développée et émergente). Variations en %.</p>{sec_mkt}{sec_macro}{sec_bis}
 <footer>Page générée automatiquement. Variations en %, sauf taux (points de base). Les cours US sont intraday si la bourse américaine est ouverte au moment de la mise à jour. Information, pas un conseil en investissement.</footer></main></body></html>"""
 os.makedirs(out, exist_ok=True)
 import re as _re
