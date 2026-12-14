@@ -272,8 +272,8 @@ def topt(z, titre):
 def topdd(z, titre):
     rs = sorted([r for r in tz if r['zone'] == z and num(r.get('dd_ytd_pct')) is not None], key=lambda r: num(r['dd_ytd_pct']))
     if not rs: return ''
-    b = ''.join(f'<tr><td>{E(r["nom_court"])}</td><td class="f">{price(r["cours"])}</td><td class="f">{price(r["plus_haut_ytd"])}</td><td class="lv">{dd(r["dd_ytd_pct"])}</td><td>{dd(r["dd_ath_pct"])}</td></tr>' for r in rs)
-    return f'<div class="card"><h2>{titre}</h2><table class="t top"><colgroup><col class="c1"><col><col><col><col></colgroup><thead><tr><th>Société</th><th>Cours</th><th>Plus haut 2026</th><th>Recul 2026</th><th>Recul record</th></tr></thead><tbody>{b}</tbody></table></div>'
+    b = ''.join(f'<tr><td>{E(r["nom_court"])}</td><td class="lv">{dd(r["dd_ytd_pct"])}</td><td>{dd(r["dd_ath_pct"])}</td></tr>' for r in rs)
+    return f'<div class="card"><h2>{titre}</h2><table class="t top"><colgroup><col class="c1"><col><col></colgroup><thead><tr><th>Société</th><th>Recul 2026</th><th>Recul record</th></tr></thead><tbody>{b}</tbody></table></div>'
 parts.append(f'<section class="grid2" id="top25">{topt("US", "États-Unis")}{topt("EUROPE_ASIE", "Europe et Asie")}</section>')
 _dd = topdd("US", "Drawdowns · États-Unis") + topdd("EUROPE_ASIE", "Drawdowns · Europe et Asie")
 if _dd: parts[-1] += f'<section class="grid2" id="top-drawdowns">{_dd}</section>'
