@@ -1,17 +1,17 @@
 ordre,groupe,ticker,nom,echeance,sous_jacent,cours,var_jour_pct,ecart_cloture_pct
-1,Actions US,CME_MINI:ES1!,S&P 500 (E-mini),déc. 2026,SP:SPX,6991.75,-1.09,0.1
-2,Actions US,CME_MINI:NQ1!,Nasdaq 100 (E-mini),déc. 2026,NASDAQ:NDX,25987.25,-1.27,0.14
-3,Actions US,CBOT_MINI:YM1!,Dow Jones (E-mini),déc. 2026,DJ:DJI,48558,-0.97,0.12
-4,Actions US,CME_MINI:RTY1!,Russell 2000 (E-mini),déc. 2026,TVC:RUT,2623.2,-0.88,0.1
-5,Actions Europe,EUREX:FESX1!,Euro Stoxx 50,déc. 2026,TVC:SX5E,6096,0.44,0.34
-6,Actions Europe,EUREX:FDAX1!,DAX,déc. 2026,XETR:DAX,25413,0.53,0.22
-7,Actions Europe,EURONEXT:FCE1!,CAC 40,déc. 2026,EURONEXT:PX1,8257,0.28,0.5
-8,Actions Asie,OSE:NK2251!,Nikkei 225,mars 2027,TVC:NI225,58220,-1.22,-0.79
-9,Actions Asie,HKEX:HSI1!,Hang Seng,déc. 2026,HSI:HSI,22315,0.12,-0.08
-10,Taux,CBOT:ZN1!,T-Note 10 ans US,mars 2027,,106.9063,0.16,
-11,Taux,EUREX:FGBL1!,Bund 10 ans,mars 2027,,124.62,0.03,
-12,Matières premières,ICEEUR:BRN1!,Pétrole Brent,févr. 2027,,85.49,0.85,
-13,Matières premières,NYMEX:CL1!,Pétrole WTI,janv. 2027,,77.93,0.95,
-14,Matières premières,COMEX:GC1!,Or,févr. 2027,,3713.5,-0.81,
-15,Autres,CBOE:VX1!,VIX,janv. 2027,CBOE:VIX,23.1642,2.26,-5.87
-16,Autres,CME:6E1!,Euro / dollar,mars 2027,,1.0807,-0.19,
+1,Actions US,CME_MINI:ES1!,S&P 500 (E-mini),mars 2027,SP:SPX,7113.5,0.84,1.85
+2,Actions US,CME_MINI:NQ1!,Nasdaq 100 (E-mini),mars 2027,NASDAQ:NDX,26475.5,0.82,2.02
+3,Actions US,CBOT_MINI:YM1!,Dow Jones (E-mini),mars 2027,DJ:DJI,49321,0.75,1.69
+4,Actions US,CME_MINI:RTY1!,Russell 2000 (E-mini),déc. 2026,TVC:RUT,2639,0.6,0.7
+5,Actions Europe,EUREX:FESX1!,Euro Stoxx 50,déc. 2026,TVC:SX5E,6067,-0.39,0.26
+6,Actions Europe,EUREX:FDAX1!,DAX,déc. 2026,XETR:DAX,25365,-0.23,0.03
+7,Actions Europe,EURONEXT:FCE1!,CAC 40,déc. 2026,EURONEXT:PX1,8217,-0.04,0.01
+8,Actions Asie,OSE:NK2251!,Nikkei 225,mars 2027,TVC:NI225,58330,-1.04,0.23
+9,Actions Asie,HKEX:HSI1!,Hang Seng,déc. 2026,HSI:HSI,22148,-0.63,0.1
+10,Taux,CBOT:ZN1!,T-Note 10 ans US,mars 2027,,106.8906,-0.01,
+11,Taux,EUREX:FGBL1!,Bund 10 ans,mars 2027,,124.77,0.1,
+12,Matières premières,ICEEUR:BRN1!,Pétrole Brent,févr. 2027,,85.12,0.4,
+13,Matières premières,NYMEX:CL1!,Pétrole WTI,janv. 2027,,77.99,0.61,
+14,Matières premières,COMEX:GC1!,Or,févr. 2027,,3730.5,1.11,
+15,Autres,CBOE:VX1!,VIX,janv. 2027,CBOE:VIX,22.5,-2.87,-8.57
+16,Autres,CME:6E1!,Euro / dollar,mars 2027,,1.0779,-0.05,
