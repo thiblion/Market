@@ -510,8 +510,8 @@ nh = ''
 for r in NEWS:
     links = [u for u in str(r.get('liens', '')).split() if _lnk(u)]
     names = [x.strip() for x in str(r.get('sources', '')).split(';') if x.strip()]
-    src = ' '.join(f'<a href="{E(u)}" target="_blank" rel="noopener">{E(names[k] if k < len(names) else (names[-1] if names else "Source"))} ↗</a>' for k, u in enumerate(links))
-    nh += f'<li><span class="ns">{E(r["theme"])} · {dcourt(r["date"])}</span><b>{E(r["titre"])}</b><p>{E(r["texte"])}</p><span class="nsrc">{src}</span></li>'
+    nsrc = ' '.join(f'<a href="{E(u)}" target="_blank" rel="noopener">{E(names[k] if k < len(names) else (names[-1] if names else "Source"))} ↗</a>' for k, u in enumerate(links))
+    nh += f'<li><span class="ns">{E(r["theme"])} · {dcourt(r["date"])}</span><b>{E(r["titre"])}</b><p>{E(r["texte"])}</p><span class="nsrc">{nsrc}</span></li>'
 nh = f'<ul class="nl ngrid">{nh}</ul>'
 YE, YTH, YN = load('yt_essentiel'), load('yt_themes'), load('yt_niveaux')
 yh = ''

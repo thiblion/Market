@@ -1,9 +1,9 @@
 banque,date_reunion,precision_date,prevision,variation_pb,taux_vise,proba_pct,base
-FED,2027-01-27,jour,Hausse,25,4.50,76,"marché (CME FedWatch 10 déc., Reuters ; ~84 % après le CPI selon un autre relevé)"
-BCE,2026-12-17,jour,Hausse,25,2.75,100,"marché (entièrement intégré, Reuters 10 déc.)"
-BOE,2026-12-17,jour,Hausse,25,4.25,84,marché (rateprobability.com)
-BOJ,2026-12-18,jour,Hausse,25,1.50,86,économistes (sondage Reuters)
+FED,2027-01-27,jour,Hausse,25,4.50,87,"marché (Polymarket 87,5 % ; futures Fed Funds ≈ 86 %, 24 déc.)"
+BCE,2027-02-04,jour,Maintien,0,2.75,96,"marché (Polymarket 95,5 %, 24 déc.)"
+BOE,2027-02-04,jour,Hausse,25,4.25,79,"marché (Polymarket 78,5 %, 24 déc.)"
+BOJ,2027-01-22,jour,Maintien,0,1.50,97,"marché (Polymarket 96,9 %, 24 déc.)"
 BNS,2027-03-18,jour,Maintien probable,0,0.00,,"économistes (maintien le 10 déc., ton plus vigilant)"
-PBOC,2026-12-21,jour,Maintien,0,3.00,,estimation (LPR inchangé depuis 17 mois)
+PBOC,2027-01-20,jour,Maintien,0,3.00,,estimation (LPR inchangé depuis plus de 17 mois)
 BOC,2027-01-27,jour,Incertain,,,,avis partagés après la hausse du 9 déc.
 RBA,2027-02-09,jour,Maintien probable,0,4.85,,"économistes (maintien le 8 déc., unanime)"
