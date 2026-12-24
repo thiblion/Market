@@ -53,4 +53,6 @@ Croissance et emploi,EZ_UR,Zone euro : chômage,6.6,6.5,%,Dernière publication,
 Croissance et emploi,US_GDP,États-Unis : PIB sur 1 an,2.29,2.19,%,Dernière publication,TradingView (ECONOMICS:USGDPYY),2.2
 Croissance et emploi,EZ_GDP,Zone euro : PIB sur 1 an,1.3,1.2,%,Dernière publication,TradingView (ECONOMICS:EUGDPYY),1.25
 Croissance et emploi,CN_GDP,Chine : PIB sur 1 an,4.5,4.3,%,T3 2026,TradingView (ECONOMICS:CNGDPYY),4.5
-Sentiment,FMS_CASH,Gérants de fonds : liquidités (BofA),3.5,3.6,%,Déc. 2026 (enquête du 4 au 10 déc.),"BofA Global Fund Manager Survey, via Reuters (15 déc. 2026)",
+Sentiment,FG_CNN,"Fear & Greed (CNN, actions US)",54.3,48.7,pts,"Neutre · il y a 1 semaine 37,4 · il y a 1 mois 11,0","CNN Business (24 déc. 2026, 18 h 04)",
+Sentiment,FG_CRYPTO,Fear & Greed crypto,13,10,pts,Peur extrême · il y a 1 semaine 8 · il y a 1 mois 11,alternative.me (24 déc. 2026),
+Sentiment,FMS_CASH,Gérants de fonds : liquidités (BofA),3.5,3.6,%,Déc. 2026 · sous 4 % : signal de vente · prochaine enquête mi-janvier,"BofA Global Fund Manager Survey, via Reuters (15 déc. 2026)",

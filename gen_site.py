@@ -299,6 +299,19 @@ for t, n, d in VOL:
     if not r: continue
     vh += f'<div class="vol"><span class="vn">{E(n)}</span><span class="vv">{fr(num(r["cours"]), 1)}</span><span class="vc">{pct(r["var_jour_pct"])} sur la séance</span></div>'
 sec_vol = f'<section class="card wide" id="volatilite"><h2>Volatilité</h2><div class="vols">{vh}</div></section>'
+# Sentiment (Fear & Greed CNN, liquidités des gérants BofA, Fear & Greed crypto), lu dans macro.csv
+_macs = {r['id']: r for r in load('macro')}
+SENT = [('FG_CNN', 'Fear & Greed', 'Humeur du marché actions US (CNN, 0 à 100)'), ('FMS_CASH', 'Liquidités des gérants', 'Part de cash des fonds (enquête mensuelle BofA)'), ('FG_CRYPTO', 'Fear & Greed crypto', 'Humeur du marché crypto (alternative.me, 0 à 100)')]
+sh = ''
+for i, n, dsc in SENT:
+    r = _macs.get(i)
+    if not r or num(r.get('valeur')) is None: continue
+    u = ' %' if r.get('unite') == '%' else ''
+    pv = num(r.get('precedent'))
+    prev = f' · précédent {fr(pv, 1).rstrip("0").rstrip(",")}{u}' if pv is not None else ''
+    sh += f'<div class="vol"><span class="vn">{E(n)}</span><span class="vc">{E(dsc)}</span><span class="vv">{fr(num(r["valeur"]), 1).rstrip("0").rstrip(",")}{u}</span><span class="vc">{E(r.get("periode"))}{prev}</span></div>'
+sec_sent = (f'<section class="card wide" id="sentiment"><h2>Sentiment</h2><div class="vols">{sh}</div>'
+            '<p class="note">Repères Fear &amp; Greed : sous 25, peur extrême (signal contrarien d\'achat) ; au-dessus de 75, euphorie. Liquidités des gérants : sous 4 %, signal contrarien de vente ; au-dessus de 5 %, d\'achat. Le Fear &amp; Greed CNN inclut le VIX parmi ses 7 composantes.</p></section>') if sh else ''
 
 def table(head, body, cls=''):
     ths = ''.join(f'<th>{E(h)}</th>' for h in head)
@@ -625,7 +638,7 @@ h2.sec{font:300 22px/1.2 Georgia,"Times New Roman",serif;text-transform:none;let
 """
 doc = f"""<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Suivi marchés</title><style>{CSS}</style></head>
 <body><main><header><h1>Suivi marchés</h1><p class="lead">{lead}</p><p>Mis à jour le <b>{E(stamp)}</b> (heure de Luxembourg)</p></header>
-{parts[0].replace("@@KPI@@", "")}<nav class="nav"><a href="#en-bref">En bref</a><a href="#une">À la une</a><a href="#essentiel-eco">L'essentiel</a><a href="#a-retenir">À retenir</a><a href="#regle-dca">Drawdowns</a><a href="#news">News</a><a href="#futures">Futures</a><a href="#polymarket">Polymarket</a><a href="#top25">Top 35</a><a href="#courbe-taux">Taux</a><a href="#spreads">Spreads</a><a href="#devises">Devises</a><a href="#matieres-premieres">Matières</a><a href="#banques-centrales">Banques centrales</a><a href="#inflation">Inflation</a><a href="#pmi">PMI</a><a href="#croissance">Croissance</a><a href="#essentiel-bis">L'essentiel bis</a></nav><h2 class="sec" id="une">À la une</h2>{sec_vol}{parts[3]}{parts[1]}{parts[4]}{parts[2]}{sec_news}{sec_fut}{sec_pm}<h2 class="sec" id="top-capis">Top 35 des capitalisations</h2>{sec_baro}{parts[5]}<p class="note wide">Actions uniquement, classées par capitalisation boursière en milliards de dollars. Europe et Asie classées ensemble, selon le découpage géographique MSCI (Europe développée ; Asie développée et émergente). Variations en %.</p>{sec_mkt}{sec_macro}{sec_bis}
+{parts[0].replace("@@KPI@@", "")}<nav class="nav"><a href="#en-bref">En bref</a><a href="#une">À la une</a><a href="#essentiel-eco">L'essentiel</a><a href="#a-retenir">À retenir</a><a href="#regle-dca">Drawdowns</a><a href="#news">News</a><a href="#futures">Futures</a><a href="#polymarket">Polymarket</a><a href="#top25">Top 35</a><a href="#courbe-taux">Taux</a><a href="#spreads">Spreads</a><a href="#devises">Devises</a><a href="#matieres-premieres">Matières</a><a href="#banques-centrales">Banques centrales</a><a href="#inflation">Inflation</a><a href="#pmi">PMI</a><a href="#croissance">Croissance</a><a href="#essentiel-bis">L'essentiel bis</a></nav><h2 class="sec" id="une">À la une</h2>{sec_vol}{sec_sent}{parts[3]}{parts[1]}{parts[4]}{parts[2]}{sec_news}{sec_fut}{sec_pm}<h2 class="sec" id="top-capis">Top 35 des capitalisations</h2>{sec_baro}{parts[5]}<p class="note wide">Actions uniquement, classées par capitalisation boursière en milliards de dollars. Europe et Asie classées ensemble, selon le découpage géographique MSCI (Europe développée ; Asie développée et émergente). Variations en %.</p>{sec_mkt}{sec_macro}{sec_bis}
 <footer>Page générée automatiquement. Variations en %, sauf taux (points de base). Les cours US sont intraday si la bourse américaine est ouverte au moment de la mise à jour. Information, pas un conseil en investissement.</footer></main></body></html>"""
 os.makedirs(out, exist_ok=True)
 import re as _re
