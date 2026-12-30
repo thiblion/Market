@@ -7,7 +7,7 @@ import csv, html, os, sys
 from datetime import date
 
 src, out, stamp = sys.argv[1], sys.argv[2], sys.argv[3]
-KEEP = ('macro', 'bc_hist', 'bc_prev', 'semaine_plus', 'perf_long', 'bref_semaine', 'analyse', 'news', 'yt_essentiel', 'yt_themes', 'yt_niveaux', 'polymarket', 'futures_tendances', 'futures_cours')  # données publiques conservées dans le dépôt (jamais la watchlist ni le Plan DCA)
+KEEP = ('macro', 'bc_hist', 'bc_prev', 'semaine_plus', 'perf_long', 'bref_semaine', 'analyse', 'news', 'yt_essentiel', 'yt_themes', 'yt_niveaux', 'yt_videos', 'polymarket', 'futures_tendances', 'futures_cours')  # données publiques conservées dans le dépôt (jamais la watchlist ni le Plan DCA)
 def load(n):
     p = os.path.join(src, n + '.csv')
     keep = os.path.join(out, 'data', n + '.csv')
@@ -536,8 +536,39 @@ if YN:
     yh += f'<h3>Niveaux de prix cités</h3><div class="wkwrap"><table class="t yn"><colgroup><col style="width:16%"><col style="width:20%"><col><col style="width:20%"></colgroup><tbody>{trs}</tbody></table></div>'
 if YE:
     yh += '<h3>À retenir des dernières vidéos</h3><ul class="ye">' + ''.join(f'<li>{E(r["point"])}</li>' for r in sorted(YE, key=lambda r: int(r['ordre']))) + '</ul>'
+# Analyse des vidéos YouTube des 14 derniers jours (dataset videos de l'artefact « Suivi YT »)
+import re as _re2
+from datetime import timedelta as _td
+YV = load('yt_videos')
+_lim = (date.today() - _td(days=14)).isoformat()
+_prio = ['Hasheur', 'Swissquote FR', 'Interactiv Trading', 'Cryptoast Academy', 'Cédric Froment', 'FinTales', 'Grand Angle', 'Grand Angle Bitcoin', 'Alessio Rastani', 'Benjamin Cowen']
+_yv = [r for r in YV if str(r.get('publie', '')) >= _lim]
+_ok = [r for r in _yv if r.get('statut') != 'Sans transcription']
+_sans = [r for r in _yv if r.get('statut') == 'Sans transcription']
+_ok.sort(key=lambda r: r['publie'], reverse=True)
+_ok.sort(key=lambda r: _prio.index(r['chaine']) if r['chaine'] in _prio else len(_prio))
+def _ytxt(t):
+    t = E(t)
+    return _re2.sub(r'(Thèse|Arguments et chiffres|Niveaux et scénarios|Ce qui invaliderait|Positionnement de l\'auteur|Positionnement de l&#x27;auteur) :', r'<br><b>\1 :</b>', t).removeprefix('<br>')
+yvh = ''
+if _ok:
+    from collections import Counter as _C
+    tons = _C(r.get('ton') or '—' for r in _ok)
+    yvh += '<p class="yvs">' + f'{len(_ok)} vidéos analysées depuis le {dcourt(_lim)} · ' + ' · '.join(f'{E(k)} {v}' for k, v in tons.most_common()) + '</p>'
+    cur = None
+    for r in _ok:
+        grp = r['chaine'] if r['chaine'] in _prio else 'Autres chaînes'
+        if grp != cur:
+            cur = grp; yvh += f'<h4 class="yvg">{E(grp)}</h4>'
+        al = f'<span class="yva">⚠ {E(r["alerte"])}</span>' if r.get('alerte') else ''
+        meta = f'{E(r["chaine"])} · {dcourt(r["publie"][:10])} · {E(r.get("theme"))} · {E(r.get("ton"))}'
+        yvh += (f'<details class="yvd"><summary><span class="yvm">{meta}</span><b>{E(r["titre"])}</b></summary>'
+                f'<div class="yvb">{_ytxt(r.get("resume"))}{al}<a href="{E(r.get("url"))}" target="_blank" rel="noopener">Voir la vidéo ↗</a></div></details>')
+    if _sans:
+        yvh += '<p class="yvs">Sans transcription : ' + ' ; '.join(f'{E(r["chaine"])} – {E(r["titre"])}' for r in _sans) + '</p>'
+sec_ytv = f'<section class="card wide" id="yt-videos"><h2>Analyse des vidéos des deux dernières semaines</h2>{yvh}</section>' if yvh else ''
 sec_news = (f'<h2 class="sec" id="news">News</h2><section class="card wide" id="news-presse"><h2>L\'essentiel de l\'actualité</h2>{nh}</section>' if NEWS else '') + \
-           (f'<section class="card wide" id="news-yt"><h2>Ce que disent les chaînes YouTube suivies</h2>{yh}</section>' if yh else '')
+           (f'<section class="card wide" id="news-yt"><h2>Ce que disent les chaînes YouTube suivies</h2>{yh}</section>' if yh else '') + sec_ytv
 
 LIVE = '<section class="card wide" id="fut-live"><h2>Cours des futures en direct</h2><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-market-quotes.js" async>{"width": "100%", "height": 620, "symbolsGroups": [{"name": "Actions", "symbols": [{"name": "CME_MINI:ES1!", "displayName": "S&P 500"}, {"name": "CME_MINI:NQ1!", "displayName": "Nasdaq 100"}, {"name": "CBOT_MINI:YM1!", "displayName": "Dow Jones"}, {"name": "CME_MINI:RTY1!", "displayName": "Russell 2000"}, {"name": "EUREX:FESX1!", "displayName": "Euro Stoxx 50"}, {"name": "EUREX:FDAX1!", "displayName": "DAX"}, {"name": "EURONEXT:FCE1!", "displayName": "CAC 40"}, {"name": "OSE:NK2251!", "displayName": "Nikkei 225"}, {"name": "HKEX:HSI1!", "displayName": "Hang Seng"}]}, {"name": "Taux", "symbols": [{"name": "CBOT:ZN1!", "displayName": "T-Note 10 ans"}, {"name": "EUREX:FGBL1!", "displayName": "Bund 10 ans"}]}, {"name": "Matières premières", "symbols": [{"name": "ICEEUR:BRN1!", "displayName": "Brent"}, {"name": "NYMEX:CL1!", "displayName": "WTI"}, {"name": "COMEX:GC1!", "displayName": "Or"}]}, {"name": "Autres", "symbols": [{"name": "CBOE:VX1!", "displayName": "VIX"}, {"name": "CME:6E1!", "displayName": "Euro / dollar"}]}], "showSymbolLogo": false, "isTransparent": true, "colorTheme": "dark", "locale": "fr", "backgroundColor": "rgba(0,0,0,0)"}</script></div></section>'
 FT = load('futures_tendances')
@@ -609,7 +640,7 @@ h2.sec{font:300 22px/1.2 Georgia,"Times New Roman",serif;text-transform:none;let
 .dds{display:grid;gap:6px}.dd{display:grid;grid-template-columns:118px 1fr 64px 60px;gap:10px;align-items:center;font-size:13px}.dd b{text-align:right;font-weight:500}.dd>span:last-child{text-align:right}
 .bar{height:3px;background:var(--line2);display:flex;justify-content:flex-end;overflow:hidden}.bar i{background:var(--mut)}.bar i.mid{background:#c9c9cf}.bar i.deep{background:var(--tx)}
 /* Volatilité */
-.vols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px}.vol{display:flex;flex-direction:column;gap:2px}
+.yvs{color:var(--mut,#999);font-size:13px;margin:4px 0 10px}.yvg{margin:16px 0 6px;font-size:15px}.yvd{border-top:1px solid rgba(128,128,128,.25);padding:8px 0}.yvd summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:2px}.yvd summary::-webkit-details-marker{display:none}.yvm{font-size:12px;opacity:.7}.yvb{padding:8px 0 4px;line-height:1.55;font-size:14px}.yvb a{display:inline-block;margin-top:6px}.yva{display:block;margin-top:6px;font-size:12px;opacity:.8}.vols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px}.vol{display:flex;flex-direction:column;gap:2px}
 .vn{font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--tx);font-weight:500}.vd{font-size:12px;color:var(--dim)}.vv{font:300 30px/1.2 Georgia,"Times New Roman",serif;font-variant-numeric:tabular-nums}.vc{font-size:12.5px}
 /* Macro */
 .mt td b{font-weight:500}.per{display:block;font-size:11px;color:var(--dim)}.pill{font-size:11px;color:var(--mut);margin-left:6px}
@@ -638,7 +669,7 @@ h2.sec{font:300 22px/1.2 Georgia,"Times New Roman",serif;text-transform:none;let
 """
 doc = f"""<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Suivi marchés</title><style>{CSS}</style></head>
 <body><main><header><h1>Suivi marchés</h1><p class="lead">{lead}</p><p>Mis à jour le <b>{E(stamp)}</b> (heure de Luxembourg)</p></header>
-{parts[0].replace("@@KPI@@", "")}<nav class="nav"><a href="#en-bref">En bref</a><a href="#une">À la une</a><a href="#essentiel-eco">L'essentiel</a><a href="#a-retenir">À retenir</a><a href="#regle-dca">Drawdowns</a><a href="#news">News</a><a href="#futures">Futures</a><a href="#polymarket">Polymarket</a><a href="#top25">Top 35</a><a href="#courbe-taux">Taux</a><a href="#spreads">Spreads</a><a href="#devises">Devises</a><a href="#matieres-premieres">Matières</a><a href="#banques-centrales">Banques centrales</a><a href="#inflation">Inflation</a><a href="#pmi">PMI</a><a href="#croissance">Croissance</a><a href="#essentiel-bis">L'essentiel bis</a></nav><h2 class="sec" id="une">À la une</h2>{sec_vol}{sec_sent}{parts[3]}{parts[1]}{parts[4]}{parts[2]}{sec_news}{sec_fut}{sec_pm}<h2 class="sec" id="top-capis">Top 35 des capitalisations</h2>{sec_baro}{parts[5]}<p class="note wide">Actions uniquement, classées par capitalisation boursière en milliards de dollars. Europe et Asie classées ensemble, selon le découpage géographique MSCI (Europe développée ; Asie développée et émergente). Variations en %.</p>{sec_mkt}{sec_macro}{sec_bis}
+{parts[0].replace("@@KPI@@", "")}<nav class="nav"><a href="#en-bref">En bref</a><a href="#une">À la une</a><a href="#essentiel-eco">L'essentiel</a><a href="#a-retenir">À retenir</a><a href="#regle-dca">Drawdowns</a><a href="#news">News</a><a href="#yt-videos">Vidéos YT</a><a href="#futures">Futures</a><a href="#polymarket">Polymarket</a><a href="#top25">Top 35</a><a href="#courbe-taux">Taux</a><a href="#spreads">Spreads</a><a href="#devises">Devises</a><a href="#matieres-premieres">Matières</a><a href="#banques-centrales">Banques centrales</a><a href="#inflation">Inflation</a><a href="#pmi">PMI</a><a href="#croissance">Croissance</a><a href="#essentiel-bis">L'essentiel bis</a></nav><h2 class="sec" id="une">À la une</h2>{sec_vol}{sec_sent}{parts[3]}{parts[1]}{parts[4]}{parts[2]}{sec_news}{sec_fut}{sec_pm}<h2 class="sec" id="top-capis">Top 35 des capitalisations</h2>{sec_baro}{parts[5]}<p class="note wide">Actions uniquement, classées par capitalisation boursière en milliards de dollars. Europe et Asie classées ensemble, selon le découpage géographique MSCI (Europe développée ; Asie développée et émergente). Variations en %.</p>{sec_mkt}{sec_macro}{sec_bis}
 <footer>Page générée automatiquement. Variations en %, sauf taux (points de base). Les cours US sont intraday si la bourse américaine est ouverte au moment de la mise à jour. Information, pas un conseil en investissement.</footer></main></body></html>"""
 os.makedirs(out, exist_ok=True)
 import re as _re
