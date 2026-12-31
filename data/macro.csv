@@ -7,12 +7,12 @@ Taux directeurs,BNS,Banque nationale suisse,0.00,0.00,%,Confirmé le 10 déc. 20
 Taux directeurs,PBOC,Banque populaire de Chine,3.00,3.00,%,LPR confirmé le 21 déc. 2026,TradingView (ECONOMICS:CNINTR),
 Taux directeurs,BOC,Banque du Canada,2.75,2.50,%,En vigueur depuis le 9 déc. 2026,Banque du Canada,
 Taux directeurs,RBA,Banque de réserve d'Australie,4.85,4.85,%,En vigueur,TradingView (ECONOMICS:AUINTR),
-Taux monétaires,ESTR,€STR (jour le jour zone euro),2.705,2.707,%,28 déc. 2026,BCE via TradingView (ECONOMICS:EUESTR),
-Taux monétaires,EURIBOR1M,Euribor 1 mois,2.710,2.707,%,22 déc. 2026,EMMI via euribor-rates.eu,
-Taux monétaires,EURIBOR3M,Euribor 3 mois,2.972,2.971,%,28 déc. 2026,EMMI via euribor-rates.eu,
-Taux monétaires,EURIBOR6M,Euribor 6 mois,3.162,3.169,%,22 déc. 2026,EMMI via euribor-rates.eu,
-Taux monétaires,EURIBOR12M,Euribor 12 mois,3.352,3.368,%,22 déc. 2026,EMMI via euribor-rates.eu,
-Taux monétaires,SOFR,SOFR (jour le jour dollar),4.22,4.22,%,28 déc. 2026,Fed de New York via TradingView (FRED:SOFR),
+Taux monétaires,ESTR,€STR (jour le jour zone euro),2.699,2.705,%,Dernière publication (fin déc. 2026),BCE via TradingView (ECONOMICS:EUESTR),
+Taux monétaires,EURIBOR1M,Euribor 1 mois,2.733,2.786,%,29 déc. 2026,EMMI via euribor-rates.eu,
+Taux monétaires,EURIBOR3M,Euribor 3 mois,2.952,2.972,%,29 déc. 2026,EMMI via euribor-rates.eu,
+Taux monétaires,EURIBOR6M,Euribor 6 mois,3.162,3.181,%,29 déc. 2026,EMMI via euribor-rates.eu,
+Taux monétaires,EURIBOR12M,Euribor 12 mois,3.373,3.380,%,29 déc. 2026,EMMI via euribor-rates.eu,
+Taux monétaires,SOFR,SOFR (jour le jour dollar),4.21,4.22,%,29 déc. 2026,Fed de New York via TradingView (FRED:SOFR),
 Inflation,US_CPI,États-Unis : inflation,3.7,3.7,%,Nov. 2026,BLS (10 déc. 2026),
 Inflation,US_CORE,États-Unis : inflation sous-jacente,2.9,2.6,%,Nov. 2026,BLS (10 déc. 2026),
 Inflation,EZ_HICP,Zone euro : inflation (IPCH),3.7,4.0,%,Nov. 2026 (estimation flash),Eurostat via TradingView (ECONOMICS:EUIRYY),
@@ -45,14 +45,14 @@ PMI (50 = stabilité),FR_PMI_C,France : PMI composite,46.2,46.6,pts,Nov. 2026 (f
 PMI (50 = stabilité),UK_PMI_M,Royaume-Uni : PMI manufacturier,53.0,52.8,pts,Nov. 2026,S&P Global,
 PMI (50 = stabilité),UK_PMI_S,Royaume-Uni : PMI services,53.3,52.8,pts,Nov. 2026,S&P Global,
 PMI (50 = stabilité),UK_PMI_C,Royaume-Uni : PMI composite,53.4,52.9,pts,Nov. 2026,S&P Global,
-PMI (50 = stabilité),CN_PMI_M,Chine : PMI manufacturier officiel,49.4,49.3,pts,Nov. 2026,NBS,
-PMI (50 = stabilité),CN_PMI_NM,Chine : PMI non manufacturier officiel,49.7,49.7,pts,Nov. 2026,NBS,
+PMI (50 = stabilité),CN_PMI_M,Chine : PMI manufacturier officiel,49.5,49.4,pts,Déc. 2026,NBS (31 déc. 2026),
+PMI (50 = stabilité),CN_PMI_NM,Chine : PMI non manufacturier officiel,50.0,49.7,pts,Déc. 2026,NBS (31 déc. 2026),
 PMI (50 = stabilité),CN_PMI_C,Chine : PMI composite officiel,50.0,49.7,pts,Nov. 2026,NBS,
 Croissance et emploi,US_UR,États-Unis : chômage,4.0,4.1,%,Nov. 2026,BLS via TradingView (ECONOMICS:USUR),4.4
 Croissance et emploi,EZ_UR,Zone euro : chômage,6.6,6.5,%,Dernière publication,TradingView (ECONOMICS:EUUR),6.2
 Croissance et emploi,US_GDP,États-Unis : PIB sur 1 an,2.29,2.19,%,Dernière publication,TradingView (ECONOMICS:USGDPYY),2.2
 Croissance et emploi,EZ_GDP,Zone euro : PIB sur 1 an,1.3,1.2,%,Dernière publication,TradingView (ECONOMICS:EUGDPYY),1.25
 Croissance et emploi,CN_GDP,Chine : PIB sur 1 an,4.5,4.3,%,T3 2026,TradingView (ECONOMICS:CNGDPYY),4.5
-Sentiment,FG_CNN,"Fear & Greed (CNN, actions US)",49.1,49.2,pts,"Neutre · il y a 1 semaine 51,7 · il y a 1 mois 30,0","CNN Business (30 déc. 2026, clôture du 29 déc.)",
-Sentiment,FG_CRYPTO,Fear & Greed crypto,10,12,pts,Peur extrême · il y a 1 semaine 10 · il y a 1 mois 19,alternative.me (30 déc. 2026),
+Sentiment,FG_CNN,"Fear & Greed (CNN, actions US)",44.4,44.4,pts,"Peur · il y a 1 semaine 52,4 · il y a 1 mois 30,0","CNN Business (31 déc. 2026, clôture du 30 déc.)",
+Sentiment,FG_CRYPTO,Fear & Greed crypto,19,10,pts,Peur extrême · il y a 1 semaine 13 · il y a 1 mois 12,alternative.me (31 déc. 2026),
 Sentiment,FMS_CASH,Gérants de fonds : liquidités (BofA),3.5,3.6,%,Déc. 2026 · sous 4 % : signal de vente · prochaine enquête mi-janvier,"BofA Global Fund Manager Survey, via Reuters (15 déc. 2026)",
