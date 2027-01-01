@@ -7,12 +7,12 @@ Taux directeurs,BNS,Banque nationale suisse,0.00,0.00,%,Confirmé le 10 déc. 20
 Taux directeurs,PBOC,Banque populaire de Chine,3.00,3.00,%,LPR confirmé le 21 déc. 2026,TradingView (ECONOMICS:CNINTR),
 Taux directeurs,BOC,Banque du Canada,2.75,2.50,%,En vigueur depuis le 9 déc. 2026,Banque du Canada,
 Taux directeurs,RBA,Banque de réserve d'Australie,4.85,4.85,%,En vigueur,TradingView (ECONOMICS:AUINTR),
-Taux monétaires,ESTR,€STR (jour le jour zone euro),2.699,2.705,%,Dernière publication (fin déc. 2026),BCE via TradingView (ECONOMICS:EUESTR),
+Taux monétaires,ESTR,€STR (jour le jour zone euro),2.699,2.698,%,30 déc. 2026,BCE via TradingView (ECONOMICS:EUESTR),
 Taux monétaires,EURIBOR1M,Euribor 1 mois,2.733,2.786,%,29 déc. 2026,EMMI via euribor-rates.eu,
 Taux monétaires,EURIBOR3M,Euribor 3 mois,2.952,2.972,%,29 déc. 2026,EMMI via euribor-rates.eu,
 Taux monétaires,EURIBOR6M,Euribor 6 mois,3.162,3.181,%,29 déc. 2026,EMMI via euribor-rates.eu,
 Taux monétaires,EURIBOR12M,Euribor 12 mois,3.373,3.380,%,29 déc. 2026,EMMI via euribor-rates.eu,
-Taux monétaires,SOFR,SOFR (jour le jour dollar),4.21,4.22,%,29 déc. 2026,Fed de New York via TradingView (FRED:SOFR),
+Taux monétaires,SOFR,SOFR (jour le jour dollar),4.20,4.21,%,30 déc. 2026,Fed de New York via TradingView (FRED:SOFR),
 Inflation,US_CPI,États-Unis : inflation,3.7,3.7,%,Nov. 2026,BLS (10 déc. 2026),
 Inflation,US_CORE,États-Unis : inflation sous-jacente,2.9,2.6,%,Nov. 2026,BLS (10 déc. 2026),
 Inflation,EZ_HICP,Zone euro : inflation (IPCH),3.7,4.0,%,Nov. 2026 (estimation flash),Eurostat via TradingView (ECONOMICS:EUIRYY),
@@ -53,6 +53,6 @@ Croissance et emploi,EZ_UR,Zone euro : chômage,6.6,6.5,%,Dernière publication,
 Croissance et emploi,US_GDP,États-Unis : PIB sur 1 an,2.29,2.19,%,Dernière publication,TradingView (ECONOMICS:USGDPYY),2.2
 Croissance et emploi,EZ_GDP,Zone euro : PIB sur 1 an,1.3,1.2,%,Dernière publication,TradingView (ECONOMICS:EUGDPYY),1.25
 Croissance et emploi,CN_GDP,Chine : PIB sur 1 an,4.5,4.3,%,T3 2026,TradingView (ECONOMICS:CNGDPYY),4.5
-Sentiment,FG_CNN,"Fear & Greed (CNN, actions US)",44.4,44.4,pts,"Peur · il y a 1 semaine 52,4 · il y a 1 mois 30,0","CNN Business (31 déc. 2026, clôture du 30 déc.)",
-Sentiment,FG_CRYPTO,Fear & Greed crypto,19,10,pts,Peur extrême · il y a 1 semaine 13 · il y a 1 mois 12,alternative.me (31 déc. 2026),
+Sentiment,FG_CNN,"Fear & Greed (CNN, actions US)",40.7,40.8,pts,"Peur · il y a 1 semaine 52,4 · il y a 1 mois 32,5","CNN Business (1er janv. 2027, clôture du 31 déc.)",
+Sentiment,FG_CRYPTO,Fear & Greed crypto,19,19,pts,Peur extrême · il y a 1 semaine 15 · il y a 1 mois 12,alternative.me (1er janv. 2027),
 Sentiment,FMS_CASH,Gérants de fonds : liquidités (BofA),3.5,3.6,%,Déc. 2026 · sous 4 % : signal de vente · prochaine enquête mi-janvier,"BofA Global Fund Manager Survey, via Reuters (15 déc. 2026)",
